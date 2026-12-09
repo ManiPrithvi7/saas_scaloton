@@ -1,0 +1,221 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                  String         @id
+  email               String         @unique
+  name                String
+  passwordHash        String?
+  erpnextUserId       String?
+  erpnextApiKey       String?
+  erpnextApiSecretEnc String?
+  erpnextRoles        Json           @default("[]")
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+  ownedOrgs           Organization[] @relation("OrgOwner")
+  memberships         TeamMember[]
+}
+
+model Organization {
+  id             String          @id @default(cuid())
+  name           String
+  slug           String          @unique
+  ownerId        String
+  owner          User            @relation("OrgOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  plan           String?         @default("free")
+  subscriptionId String?
+  settings       Json?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  members        TeamMember[]
+  moduleConfigs  ModuleConfig[]
+  doctypeConfigs DocTypeConfig[]
+  customModules  CustomModule[]
+  workflows      Workflow[]
+}
+
+model TeamMember {
+  id            String       @id @default(cuid())
+  orgId         String
+  organization  Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  userId        String
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  email         String
+  name          String
+  role          String       @default("member")
+  status        String       @default("pending")
+  invitedBy     String?
+  invitedAt     DateTime     @default(now())
+  activatedAt   DateTime?
+  moduleAccess  Json?
+  /// Free-text grouping used by the board's department pool; no Department entity exists.
+  department    String?
+  erpnextUserId String?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  @@unique([userId, orgId])
+  @@index([orgId, status])
+  @@index([orgId, email])
+}
+
+model ModuleConfig {
+  id                String       @id @default(cuid())
+  orgId             String
+  organization      Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  moduleSlug        String
+  label             String?
+  subtitle          String?
+  isVisible         Boolean      @default(true)
+  order             Int          @default(0)
+  icon              String?
+  color             String?
+  defaultListFields Json?
+  hiddenFormFields  Json?
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  @@unique([orgId, moduleSlug])
+}
+
+model CustomModule {
+  id           String          @id @default(cuid())
+  orgId        String
+  organization Organization    @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  name         String
+  slug         String
+  description  String?
+  icon         String?
+  color        String?
+  order        Int             @default(0)
+  isActive     Boolean         @default(true)
+  createdBy    String?
+  publishedAt  DateTime?
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  doctypes     CustomDocType[]
+
+  @@unique([orgId, slug])
+}
+
+model CustomDocType {
+  id             String       @id @default(cuid())
+  moduleId       String
+  name           String
+  slug           String
+  description    String?
+  isActive       Boolean      @default(true)
+  isSubmittable  Boolean      @default(false)
+  erpnextDoctype String?
+  fieldSchema    Json?
+  publishedAt    DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  module         CustomModule @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+
+  @@unique([moduleId, slug])
+}
+
+model DocTypeConfig {
+  id            String       @id @default(cuid())
+  orgId         String
+  organization  Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  doctypeName   String
+  listFields    Json?
+  hiddenFields  Json?
+  sectionOrder  Json?
+  defaultValues Json?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  @@unique([orgId, doctypeName])
+}
+
+/// Authored stage graph. ERPNext's own Workflow stays the state machine; this is
+/// what the builder edits and what gates are looked up from.
+model Workflow {
+  id            String          @id @default(cuid())
+  orgId         String
+  organization  Organization    @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  slug          String
+  name          String
+  description   String?
+  /// ERPNext DocType whose workflow_state this graph drives
+  driverDoctype String
+  isActive      Boolean         @default(true)
+  publishedAt   DateTime?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  stages        WorkflowStage[]
+  actions       WorkflowAction[]
+
+  @@unique([orgId, slug])
+}
+
+model WorkflowStage {
+  id             String    @id @default(cuid())
+  workflowId     String
+  workflow       Workflow  @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  key            String
+  label          String
+  order          Int       @default(0)
+  /// Frappe docstatus the record carries while in this stage: 0 draft, 1 submitted, 2 cancelled
+  docStatus      Int       @default(0)
+  /// Role allowed to edit records sitting in this stage
+  allowEdit      String?
+  gate           String    @default("soft")
+  fieldConfig    Json?
+  /// Workflow State doc name on the ERPNext site
+  erpStateName   String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  sourceActions  WorkflowAction[] @relation("FromStage")
+  targetActions  WorkflowAction[] @relation("ToStage")
+
+  @@unique([workflowId, key])
+}
+
+model WorkflowAction {
+  id            String         @id @default(cuid())
+  workflowId    String
+  workflow      Workflow       @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  name          String
+  fromStageKey  String
+  toStageKey    String
+  allowedRole   String?
+  /// Frappe eval expression, passed through verbatim to Workflow Transition.condition
+  condition     String?
+  capabilityKey String?
+  gate          String         @default("hard")
+  fromStage     WorkflowStage  @relation("FromStage", fields: [workflowId, fromStageKey], references: [workflowId, key], onDelete: Cascade)
+  toStage       WorkflowStage  @relation("ToStage", fields: [workflowId, toStageKey], references: [workflowId, key], onDelete: Cascade)
+
+  @@index([workflowId, fromStageKey])
+}
+
+/// Audit + idempotency log for capability runs. Not a state machine.
+model CapabilityRun {
+  id            String    @id @default(cuid())
+  orgId         String
+  workflowId    String
+  doctype       String
+  docname       String
+  stageKey      String
+  capabilityKey String
+  status        String
+  detail        String?
+  actorUserId   String?
+  createdAt     DateTime  @default(now())
+
+  /// Org-scoped through workflowId: record names are user-supplied, so two tenants
+  /// both calling a record "1" must not read each other's receipt.
+  @@unique([workflowId, docname, stageKey, capabilityKey])
+  @@index([orgId])
+}

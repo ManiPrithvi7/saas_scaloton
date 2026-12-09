@@ -1,0 +1,3141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlowOS — Enhanced ERP</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,300;1,9..40,400&family=DM+Mono:wght@400;500&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;1,9..144,300;1,9..144,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F5F4F0;
+  --surface: #FFFFFF;
+  --surface-2: #F0EFE9;
+  --surface-3: #E8E6DE;
+  --border: #DDD9CE;
+  --border-strong: #C8C3B4;
+  --text-primary: #1A1814;
+  --text-secondary: #6B6555;
+  --text-tertiary: #9C9484;
+  --accent: #2D5BE3;
+  --accent-light: #EEF2FF;
+  --accent-hover: #1E46C7;
+  --success: #1A7A4A;
+  --success-bg: #EDFAF3;
+  --warning: #B45309;
+  --warning-bg: #FEF3C7;
+  --danger: #C0392B;
+  --danger-bg: #FEF2F0;
+  --ai: #6C3FD4;
+  --ai-light: #F3EEFF;
+  --sidebar-w: 240px;
+  --topbar-h: 52px;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+  --shadow-lg: 0 12px 32px rgba(0,0,0,0.10), 0 4px 8px rgba(0,0,0,0.06);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text-primary);
+  font-size: 13.5px;
+  line-height: 1.5;
+  overflow: hidden;
+  height: 100vh;
+}
+
+/* ── LAYOUT ── */
+.app { display: flex; height: 100vh; overflow: hidden; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.sidebar-logo {
+  height: var(--topbar-h);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.logo-mark {
+  width: 28px; height: 28px;
+  background: var(--accent);
+  border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  color: white;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  flex-shrink: 0;
+}
+
+.logo-text {
+  font-family: 'Fraunces', serif;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: -0.3px;
+}
+
+.logo-badge {
+  font-size: 9px;
+  font-weight: 600;
+  background: var(--ai-light);
+  color: var(--ai);
+  padding: 1px 5px;
+  border-radius: 4px;
+  letter-spacing: 0.3px;
+}
+
+.sidebar-search {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.sidebar-search input {
+  width: 100%;
+  background: var(--surface-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 6px 10px 6px 30px;
+  font-size: 12.5px;
+  color: var(--text-primary);
+  font-family: inherit;
+  outline: none;
+  transition: all 0.15s;
+}
+.sidebar-search input:focus { border-color: var(--accent); background: white; }
+.sidebar-search input::placeholder { color: var(--text-tertiary); }
+.search-wrap { position: relative; }
+.search-icon {
+  position: absolute; left: 8px; top: 50%; transform: translateY(-50%);
+  color: var(--text-tertiary); font-size: 12px;
+}
+
+.sidebar-nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 0;
+}
+.sidebar-nav::-webkit-scrollbar { width: 3px; }
+.sidebar-nav::-webkit-scrollbar-track { background: transparent; }
+.sidebar-nav::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+.nav-section-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-tertiary);
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  padding: 10px 16px 4px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 12px;
+  margin: 1px 8px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 400;
+  transition: all 0.12s;
+  user-select: none;
+}
+.nav-item:hover { background: var(--surface-2); color: var(--text-primary); }
+.nav-item.active { background: var(--accent-light); color: var(--accent); font-weight: 500; }
+.nav-item.active .nav-icon { color: var(--accent); }
+.nav-icon { font-size: 14px; width: 18px; text-align: center; flex-shrink: 0; }
+.nav-label { flex: 1; }
+.nav-badge {
+  font-size: 10px; font-weight: 600;
+  background: var(--accent); color: white;
+  padding: 1px 6px; border-radius: 10px;
+  min-width: 18px; text-align: center;
+}
+.nav-badge.warn { background: var(--warning); }
+.nav-badge.ai { background: var(--ai); }
+
+.nav-group { margin-bottom: 2px; }
+.nav-group-header {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 12px;
+  margin: 1px 8px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 400;
+  transition: all 0.12s;
+  user-select: none;
+}
+.nav-group-header:hover { background: var(--surface-2); color: var(--text-primary); }
+.nav-group-header.open { color: var(--text-primary); font-weight: 500; }
+.nav-chevron { font-size: 10px; margin-left: auto; transition: transform 0.2s; }
+.nav-group-header.open .nav-chevron { transform: rotate(90deg); }
+
+.nav-sub {
+  overflow: hidden;
+  max-height: 0;
+  transition: max-height 0.25s ease;
+}
+.nav-sub.open { max-height: 300px; }
+.nav-sub-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 39px;
+  margin: 1px 8px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  color: var(--text-tertiary);
+  font-size: 12.5px;
+  transition: all 0.12s;
+}
+.nav-sub-item:hover { background: var(--surface-2); color: var(--text-primary); }
+.nav-sub-item.active { color: var(--accent); background: var(--accent-light); font-weight: 500; }
+.nav-sub-dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.4;
+  flex-shrink: 0;
+}
+.nav-sub-item.active .nav-sub-dot { opacity: 1; }
+
+.sidebar-footer {
+  border-top: 1px solid var(--border);
+  padding: 10px 12px;
+  flex-shrink: 0;
+}
+.user-card {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 8px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background 0.12s;
+}
+.user-card:hover { background: var(--surface-2); }
+.avatar {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  display: flex; align-items: center; justify-content: center;
+  color: white; font-size: 11px; font-weight: 600;
+  flex-shrink: 0;
+}
+.user-info { flex: 1; min-width: 0; }
+.user-name { font-size: 12.5px; font-weight: 500; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.user-role { font-size: 11px; color: var(--text-tertiary); }
+
+/* ── MAIN AREA ── */
+.main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+/* ── TOPBAR ── */
+.topbar {
+  height: var(--topbar-h);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.topbar-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-tertiary);
+  flex: 1;
+}
+.breadcrumb-sep { color: var(--border-strong); }
+.breadcrumb-current { color: var(--text-primary); font-weight: 500; }
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.icon-btn {
+  width: 32px; height: 32px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  color: var(--text-secondary);
+  font-size: 14px;
+  transition: all 0.12s;
+  position: relative;
+}
+.icon-btn:hover { border-color: var(--border-strong); color: var(--text-primary); background: var(--surface-2); }
+.icon-btn .dot {
+  position: absolute; top: 5px; right: 5px;
+  width: 6px; height: 6px;
+  background: var(--accent);
+  border-radius: 50%;
+  border: 1.5px solid white;
+}
+
+.ai-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: var(--ai-light);
+  color: var(--ai);
+  border: 1px solid #D4BCFF;
+  border-radius: var(--radius-sm);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.12s;
+  font-family: inherit;
+}
+.ai-btn:hover { background: var(--ai); color: white; }
+.ai-pulse {
+  width: 7px; height: 7px;
+  background: var(--ai);
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+.ai-btn:hover .ai-pulse { background: white; }
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.8); }
+}
+
+/* ── CONTENT AREA ── */
+.content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.content::-webkit-scrollbar { width: 5px; }
+.content::-webkit-scrollbar-track { background: transparent; }
+.content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* ── PAGES ── */
+.page { display: none; padding: 24px; }
+.page.active { display: block; }
+
+/* ── HOME PAGE ── */
+.home-header { margin-bottom: 24px; }
+.home-greeting {
+  font-family: 'Fraunces', serif;
+  font-size: 26px;
+  font-weight: 400;
+  color: var(--text-primary);
+  letter-spacing: -0.5px;
+  line-height: 1.2;
+}
+.home-greeting em { font-style: italic; color: var(--accent); }
+.home-subtitle { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  position: relative;
+  overflow: hidden;
+  transition: box-shadow 0.15s;
+}
+.kpi-card:hover { box-shadow: var(--shadow-md); }
+.kpi-label { font-size: 11.5px; color: var(--text-tertiary); font-weight: 500; letter-spacing: 0.2px; margin-bottom: 8px; }
+.kpi-value {
+  font-family: 'DM Mono', monospace;
+  font-size: 24px;
+  font-weight: 500;
+  color: var(--text-primary);
+  letter-spacing: -0.5px;
+  line-height: 1;
+}
+.kpi-change {
+  font-size: 11.5px;
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.kpi-change.up { color: var(--success); }
+.kpi-change.down { color: var(--danger); }
+.kpi-icon {
+  position: absolute;
+  right: 16px; top: 16px;
+  font-size: 18px;
+  opacity: 0.15;
+}
+.kpi-bar {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--surface-2);
+}
+.kpi-bar-fill {
+  height: 100%;
+  border-radius: 0 2px 2px 0;
+  background: var(--accent);
+}
+.kpi-card.success .kpi-bar-fill { background: var(--success); }
+.kpi-card.warning .kpi-bar-fill { background: var(--warning); }
+.kpi-card.danger .kpi-bar-fill { background: var(--danger); }
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+.grid-3 { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; margin-bottom: 20px; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 18px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.card-title { font-size: 13.5px; font-weight: 600; color: var(--text-primary); }
+.card-subtitle { font-size: 11.5px; color: var(--text-tertiary); margin-top: 1px; }
+.card-action { font-size: 12px; color: var(--accent); cursor: pointer; font-weight: 500; }
+.card-action:hover { text-decoration: underline; }
+.card-body { padding: 16px 18px; }
+
+/* Chart simulation */
+.chart-area {
+  height: 160px;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  padding-top: 10px;
+}
+.chart-bar-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.chart-bar {
+  width: 100%;
+  border-radius: 4px 4px 0 0;
+  background: var(--accent);
+  opacity: 0.15;
+  transition: opacity 0.15s;
+  min-height: 4px;
+}
+.chart-bar.highlight { opacity: 1; }
+.chart-bar.med { opacity: 0.5; }
+.chart-label { font-size: 10px; color: var(--text-tertiary); }
+
+.line-chart {
+  height: 140px;
+  position: relative;
+  padding: 10px 0 20px;
+}
+.chart-grid-lines {
+  position: absolute;
+  top: 10px; left: 0; right: 0; bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.chart-grid-line {
+  width: 100%;
+  height: 1px;
+  background: var(--border);
+}
+.chart-svg {
+  position: absolute;
+  top: 10px; left: 0; right: 0; bottom: 20px;
+  width: 100%; height: calc(100% - 30px);
+}
+.chart-x-labels {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  display: flex;
+  justify-content: space-between;
+}
+.chart-x-label { font-size: 10px; color: var(--text-tertiary); }
+
+/* Activity / Table */
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-tertiary);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  padding: 10px 14px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+}
+.data-table td {
+  padding: 11px 14px;
+  font-size: 13px;
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border);
+}
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr:hover td { background: var(--surface-2); }
+.data-table tbody tr { cursor: pointer; transition: background 0.1s; }
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-size: 11.5px;
+  font-weight: 500;
+}
+.status-badge.draft { background: var(--surface-2); color: var(--text-secondary); }
+.status-badge.submitted { background: var(--success-bg); color: var(--success); }
+.status-badge.open { background: var(--accent-light); color: var(--accent); }
+.status-badge.cancelled { background: var(--danger-bg); color: var(--danger); }
+.status-badge.pending { background: var(--warning-bg); color: var(--warning); }
+.status-badge::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+
+/* AI Tasks Widget */
+.ai-tasks-widget { }
+.ai-task-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.ai-task-item:last-child { border-bottom: none; }
+.ai-avatar {
+  width: 28px; height: 28px;
+  border-radius: 8px;
+  background: var(--ai-light);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+.ai-task-content { flex: 1; min-width: 0; }
+.ai-task-title { font-size: 12.5px; font-weight: 500; color: var(--text-primary); }
+.ai-task-meta { font-size: 11px; color: var(--text-tertiary); margin-top: 2px; }
+.ai-task-actions { display: flex; gap: 5px; margin-top: 6px; }
+.btn-xs {
+  padding: 3px 9px;
+  border-radius: 5px;
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid;
+  font-family: inherit;
+  transition: all 0.12s;
+}
+.btn-xs.approve { background: var(--success-bg); color: var(--success); border-color: #A7F3D0; }
+.btn-xs.approve:hover { background: var(--success); color: white; }
+.btn-xs.reject { background: var(--danger-bg); color: var(--danger); border-color: #FECACA; }
+.btn-xs.reject:hover { background: var(--danger); color: white; }
+.btn-xs.review { background: var(--surface-2); color: var(--text-secondary); border-color: var(--border); }
+.btn-xs.review:hover { background: var(--surface-3); }
+
+/* Cloud storage widget */
+.storage-bar { 
+  height: 6px; 
+  background: var(--surface-2); 
+  border-radius: 3px; 
+  overflow: hidden;
+  margin: 10px 0 6px;
+}
+.storage-bar-fill { 
+  height: 100%; 
+  background: linear-gradient(90deg, var(--accent), #818CF8); 
+  border-radius: 3px;
+  width: 68%;
+}
+.storage-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-tertiary); }
+.storage-files { margin-top: 12px; }
+.storage-file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border);
+}
+.storage-file:last-child { border-bottom: none; }
+.file-icon {
+  width: 28px; height: 28px;
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+.file-icon.pdf { background: #FEF2F0; }
+.file-icon.sheet { background: #EDFAF3; }
+.file-icon.doc { background: var(--accent-light); }
+.file-info { flex: 1; min-width: 0; }
+.file-name { font-size: 12px; font-weight: 500; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.file-meta { font-size: 10.5px; color: var(--text-tertiary); }
+
+/* Quick actions */
+.quick-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 20px; }
+.qa-btn {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.15s;
+  font-family: inherit;
+}
+.qa-btn:hover { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); }
+.qa-icon { font-size: 20px; margin-bottom: 6px; }
+.qa-label { font-size: 12px; font-weight: 500; color: var(--text-primary); }
+
+/* ── SALES MODULE PAGE ── */
+.module-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+.module-title-wrap {}
+.module-title {
+  font-family: 'Fraunces', serif;
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: -0.3px;
+}
+.module-subtitle { font-size: 12.5px; color: var(--text-secondary); margin-top: 3px; }
+.module-actions { display: flex; gap: 8px; align-items: center; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid;
+  font-family: inherit;
+  transition: all 0.13s;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.btn-primary {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+.btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btn-secondary {
+  background: var(--surface);
+  color: var(--text-primary);
+  border-color: var(--border);
+}
+.btn-secondary:hover { background: var(--surface-2); border-color: var(--border-strong); }
+.btn-ghost {
+  background: transparent;
+  color: var(--text-secondary);
+  border-color: transparent;
+}
+.btn-ghost:hover { background: var(--surface-2); color: var(--text-primary); }
+
+/* Submodule cards */
+.submodule-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.submodule-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  cursor: pointer;
+  transition: all 0.15s;
+  position: relative;
+  overflow: hidden;
+}
+.submodule-card:hover { box-shadow: var(--shadow-md); border-color: var(--border-strong); }
+.submodule-card.active-sub { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); }
+.submodule-icon {
+  width: 36px; height: 36px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px;
+  margin-bottom: 10px;
+}
+.submodule-card.active-sub .submodule-icon { background: var(--accent-light); }
+.submodule-name { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+.submodule-count { font-size: 11.5px; color: var(--text-tertiary); margin-top: 2px; }
+.submodule-stat {
+  font-family: 'DM Mono', monospace;
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin-top: 8px;
+}
+.submodule-trend { font-size: 11px; color: var(--success); margin-top: 2px; }
+
+/* List view controls */
+.list-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.search-input-wrap { position: relative; flex: 1; max-width: 320px; }
+.search-input {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 7px 10px 7px 32px;
+  font-size: 13px;
+  color: var(--text-primary);
+  font-family: inherit;
+  outline: none;
+  transition: all 0.15s;
+}
+.search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); }
+.search-input-icon {
+  position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+  color: var(--text-tertiary); font-size: 13px;
+}
+
+.filter-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  background: var(--accent-light);
+  color: var(--accent);
+  border: 1px solid #BFDBFE;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.filter-tag .remove { opacity: 0.6; }
+
+.select-wrap {
+  position: relative;
+}
+.select-input {
+  appearance: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 7px 28px 7px 10px;
+  font-size: 12.5px;
+  color: var(--text-primary);
+  font-family: inherit;
+  outline: none;
+  cursor: pointer;
+}
+.select-input:focus { border-color: var(--accent); }
+.select-chevron {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  font-size: 10px; color: var(--text-tertiary); pointer-events: none;
+}
+
+/* Data table enhanced */
+.table-container {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.table-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+.table-count { font-size: 12px; color: var(--text-tertiary); }
+.pagination { display: flex; gap: 4px; align-items: center; }
+.page-btn {
+  width: 28px; height: 28px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+  cursor: pointer;
+  color: var(--text-secondary);
+  transition: all 0.1s;
+}
+.page-btn:hover { border-color: var(--accent); color: var(--accent); }
+.page-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+
+.checkbox-cell { width: 40px; }
+.checkbox {
+  width: 15px; height: 15px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 4px;
+  appearance: none;
+  cursor: pointer;
+  transition: all 0.1s;
+}
+.checkbox:checked { background: var(--accent); border-color: var(--accent); }
+
+.row-actions-btn {
+  opacity: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 3px 6px;
+  border-radius: 4px;
+  color: var(--text-tertiary);
+  font-size: 14px;
+  transition: all 0.1s;
+}
+.data-table tr:hover .row-actions-btn { opacity: 1; }
+.row-actions-btn:hover { background: var(--surface-2); color: var(--text-primary); }
+
+.amount-cell {
+  font-family: 'DM Mono', monospace;
+  font-size: 13px;
+}
+
+/* ── FORM PAGE ── */
+.form-layout {
+  display: grid;
+  grid-template-columns: 1fr 280px;
+  gap: 16px;
+  align-items: start;
+}
+
+.form-main {}
+.form-sidebar {}
+
+.form-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.form-title-wrap {}
+.form-doc-id {
+  font-family: 'DM Mono', monospace;
+  font-size: 11.5px;
+  color: var(--text-tertiary);
+  background: var(--surface-2);
+  padding: 2px 8px;
+  border-radius: 4px;
+  display: inline-block;
+  margin-bottom: 4px;
+}
+.form-doc-title {
+  font-family: 'Fraunces', serif;
+  font-size: 20px;
+  font-weight: 400;
+  letter-spacing: -0.3px;
+  color: var(--text-primary);
+}
+.form-actions { display: flex; gap: 8px; align-items: center; }
+
+.docstatus-bar {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin-bottom: 16px;
+}
+.docstatus-step {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  background: var(--surface-2);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-tertiary);
+  border: 1px solid var(--border);
+  border-right: none;
+}
+.docstatus-step:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+.docstatus-step:last-child { border-right: 1px solid var(--border); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.docstatus-step.done { background: var(--success-bg); color: var(--success); border-color: #A7F3D0; }
+.docstatus-step.current { background: var(--accent-light); color: var(--accent); border-color: #BFDBFE; }
+.docstatus-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+.form-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+.form-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  user-select: none;
+}
+.form-section-title { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+.form-section-body { padding: 18px; }
+
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 20px; }
+.form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px 20px; }
+.form-field-full { grid-column: 1 / -1; }
+
+.form-field {}
+.form-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: 5px;
+}
+.form-label .required { color: var(--danger); margin-left: 2px; }
+.form-input {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  font-size: 13px;
+  color: var(--text-primary);
+  font-family: inherit;
+  outline: none;
+  transition: all 0.15s;
+}
+.form-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); }
+.form-input::placeholder { color: var(--text-tertiary); }
+.form-input:read-only { background: var(--surface-2); color: var(--text-secondary); }
+
+.form-select {
+  width: 100%;
+  appearance: none;
+  background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%239C9484' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 10px center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 28px 8px 10px;
+  font-size: 13px;
+  color: var(--text-primary);
+  font-family: inherit;
+  outline: none;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.form-select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); }
+
+.form-textarea {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  font-size: 13px;
+  color: var(--text-primary);
+  font-family: inherit;
+  outline: none;
+  resize: vertical;
+  min-height: 80px;
+  transition: all 0.15s;
+}
+.form-textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); }
+
+.link-field-wrap { position: relative; }
+.link-field-icon {
+  position: absolute; right: 9px; top: 50%; transform: translateY(-50%);
+  color: var(--text-tertiary); font-size: 12px; cursor: pointer;
+}
+
+/* Child table */
+.child-table-wrap {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.child-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.child-table th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-tertiary);
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  padding: 9px 10px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+}
+.child-table td {
+  padding: 0;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+.child-table tr:last-child td { border-bottom: none; }
+.child-table tr:hover td { background: var(--surface-2); }
+.child-input {
+  width: 100%;
+  background: none;
+  border: none;
+  padding: 9px 10px;
+  font-size: 12.5px;
+  color: var(--text-primary);
+  font-family: inherit;
+  outline: none;
+}
+.child-input:focus {
+  background: var(--accent-light);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.child-table-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  background: var(--surface-2);
+  border-top: 1px solid var(--border);
+}
+.row-total {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+.btn-add-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.12s;
+}
+.btn-add-row:hover { border-color: var(--accent); color: var(--accent); }
+.btn-del-row {
+  background: none;
+  border: none;
+  padding: 6px 8px;
+  color: var(--text-tertiary);
+  cursor: pointer;
+  font-size: 12px;
+  transition: color 0.1s;
+}
+.btn-del-row:hover { color: var(--danger); }
+
+/* Totals section */
+.totals-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 0 0;
+}
+.total-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.total-row.grand {
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--text-primary);
+  padding-top: 8px;
+  border-top: 1.5px solid var(--border-strong);
+  margin-top: 4px;
+}
+.total-amount { font-family: 'DM Mono', monospace; }
+
+/* Sidebar panels */
+.side-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.side-panel-header {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.side-panel-body { padding: 14px; }
+
+.meta-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 10px;
+}
+.meta-row:last-child { margin-bottom: 0; }
+.meta-label { font-size: 11px; color: var(--text-tertiary); font-weight: 500; }
+.meta-value { font-size: 12.5px; color: var(--text-primary); }
+
+.attachment-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border);
+}
+.attachment-item:last-child { border-bottom: none; }
+.att-icon {
+  width: 26px; height: 26px;
+  border-radius: 5px;
+  background: var(--surface-2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+.att-name { font-size: 12px; color: var(--text-primary); flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.att-action { font-size: 11px; color: var(--accent); cursor: pointer; }
+
+.upload-area {
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.15s;
+  margin-top: 10px;
+}
+.upload-area:hover { border-color: var(--accent); background: var(--accent-light); }
+.upload-text { font-size: 12px; color: var(--text-tertiary); }
+.upload-text span { color: var(--accent); font-weight: 500; }
+
+/* Timeline / comments */
+.timeline {}
+.timeline-item {
+  display: flex;
+  gap: 10px;
+  padding-bottom: 14px;
+  position: relative;
+}
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  left: 12px; top: 25px; bottom: 0;
+  width: 1px;
+  background: var(--border);
+}
+.timeline-item:last-child::before { display: none; }
+.timeline-icon {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px;
+  flex-shrink: 0;
+  border: 2px solid var(--surface);
+  box-shadow: 0 0 0 1px var(--border);
+}
+.timeline-content { flex: 1; }
+.timeline-text { font-size: 12px; color: var(--text-primary); }
+.timeline-time { font-size: 11px; color: var(--text-tertiary); margin-top: 1px; }
+
+/* Comment box */
+.comment-box {
+  display: flex;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  margin-top: 10px;
+}
+.comment-input {
+  flex: 1;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 7px 10px;
+  font-size: 12.5px;
+  color: var(--text-primary);
+  font-family: inherit;
+  outline: none;
+  resize: none;
+  height: 36px;
+}
+.comment-input:focus { border-color: var(--accent); background: white; height: 70px; }
+
+/* AI Assistant Panel */
+.ai-panel {
+  position: fixed;
+  right: 0; top: var(--topbar-h); bottom: 0;
+  width: 320px;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  transform: translateX(100%);
+  transition: transform 0.25s ease;
+  z-index: 100;
+}
+.ai-panel.open { transform: translateX(0); }
+.ai-panel-header {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ai-panel-title { font-size: 14px; font-weight: 600; color: var(--text-primary); flex: 1; }
+.ai-panel-close { cursor: pointer; color: var(--text-tertiary); font-size: 16px; }
+.ai-panel-messages { flex: 1; overflow-y: auto; padding: 14px; }
+.ai-msg {
+  margin-bottom: 10px;
+}
+.ai-msg-bubble {
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  max-width: 90%;
+}
+.ai-msg.from-ai .ai-msg-bubble {
+  background: var(--surface-2);
+  color: var(--text-primary);
+  border-radius: 4px 10px 10px 10px;
+}
+.ai-msg.from-user .ai-msg-bubble {
+  background: var(--accent);
+  color: white;
+  margin-left: auto;
+  border-radius: 10px 4px 10px 10px;
+}
+.ai-panel-actions { padding: 10px; border-top: 1px solid var(--border); }
+.ai-quick-btns { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+.ai-quick-btn {
+  padding: 4px 9px;
+  background: var(--ai-light);
+  color: var(--ai);
+  border: 1px solid #D4BCFF;
+  border-radius: 20px;
+  font-size: 11.5px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.12s;
+}
+.ai-quick-btn:hover { background: var(--ai); color: white; }
+.ai-input-row { display: flex; gap: 6px; }
+.ai-input {
+  flex: 1;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 7px 10px;
+  font-size: 12.5px;
+  font-family: inherit;
+  outline: none;
+}
+.ai-input:focus { border-color: var(--ai); }
+.ai-send-btn {
+  width: 32px; height: 32px;
+  background: var(--ai);
+  border: none;
+  border-radius: var(--radius-sm);
+  color: white;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+}
+
+/* Overlay */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.15);
+  z-index: 90;
+  display: none;
+}
+.overlay.show { display: block; }
+
+/* Tab strip */
+.tabs-strip {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0;
+  background: var(--surface-2);
+  padding: 0 4px;
+}
+.tab-btn {
+  padding: 9px 16px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-tertiary);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: all 0.12s;
+  background: none;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  font-family: inherit;
+  white-space: nowrap;
+}
+.tab-btn:hover { color: var(--text-primary); }
+.tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 500; }
+
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* Notifications dot */
+.notif-wrap { position: relative; }
+.notif-count {
+  position: absolute;
+  top: -4px; right: -4px;
+  width: 16px; height: 16px;
+  background: var(--danger);
+  color: white;
+  font-size: 9px;
+  font-weight: 700;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  border: 1.5px solid var(--surface);
+}
+
+/* Responsive helpers */
+@media (max-width: 1200px) {
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  .submodule-grid { grid-template-columns: repeat(2, 1fr); }
+  .form-layout { grid-template-columns: 1fr; }
+  .form-sidebar { display: none; }
+}
+
+/* ══════════════════════════════════════════
+   MOBILE BOTTOM NAV
+══════════════════════════════════════════ */
+.mobile-bottom-nav {
+  display: none;
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  height: 62px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  z-index: 200;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.mbn-inner {
+  display: flex;
+  height: 62px;
+}
+.mbn-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  cursor: pointer;
+  color: var(--text-tertiary);
+  font-size: 10px;
+  font-weight: 500;
+  padding-top: 6px;
+  position: relative;
+  transition: color .15s;
+  border: none;
+  background: none;
+  font-family: 'DM Sans', sans-serif;
+}
+.mbn-item.active { color: var(--accent); }
+.mbn-item-icon { font-size: 20px; line-height: 1; }
+.mbn-active-bar {
+  position: absolute;
+  top: 0; left: 50%; transform: translateX(-50%);
+  width: 24px; height: 2.5px;
+  background: var(--accent);
+  border-radius: 0 0 3px 3px;
+  display: none;
+}
+.mbn-item.active .mbn-active-bar { display: block; }
+.mbn-badge {
+  position: absolute;
+  top: 7px; right: calc(50% - 18px);
+  width: 16px; height: 16px;
+  background: var(--danger);
+  border-radius: 50%;
+  color: #fff;
+  font-size: 9px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  border: 1.5px solid var(--surface);
+}
+
+/* ══════════════════════════════════════════
+   MOBILE DRAWER OVERLAY
+══════════════════════════════════════════ */
+.mobile-drawer-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 299;
+  opacity: 0;
+  transition: opacity .25s;
+}
+.mobile-drawer-overlay.show {
+  opacity: 1;
+}
+
+/* Mobile FAB */
+.mobile-fab {
+  display: none;
+  position: fixed;
+  bottom: calc(62px + 14px);
+  right: 16px;
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: none;
+  color: #fff;
+  font-size: 24px;
+  cursor: pointer;
+  z-index: 150;
+  box-shadow: 0 4px 16px rgba(45,91,227,.35);
+  transition: background .15s, transform .1s, box-shadow .15s;
+  align-items: center; justify-content: center;
+}
+.mobile-fab:active { transform: scale(.93); box-shadow: 0 2px 8px rgba(45,91,227,.3); }
+
+/* ══════════════════════════════════════════
+   MOBILE CARD LIST (replaces tables on mobile)
+══════════════════════════════════════════ */
+.mobile-doc-card {
+  display: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 13px 14px;
+  cursor: pointer;
+  transition: box-shadow .15s;
+  margin-bottom: 8px;
+}
+.mobile-doc-card:active { opacity: .85; }
+.mdc-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.mdc-id { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--accent); font-weight: 500; }
+.mdc-amt { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+.mdc-name { font-size: 13px; font-weight: 500; color: var(--text-primary); margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mdc-meta { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; color: var(--text-tertiary); }
+.mdc-agent { display: flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--text-secondary); }
+
+/* ══════════════════════════════════════════
+   ≤768px  MOBILE LAYOUT
+══════════════════════════════════════════ */
+@media (max-width: 768px) {
+  :root {
+    --topbar-h: 52px;
+    --mobile-bottom-nav-h: 62px;
+  }
+
+  body { overflow: auto; height: 100%; }
+
+  /* App layout */
+  .app { flex-direction: column; height: 100dvh; overflow: hidden; }
+
+  /* Hide sidebar on mobile */
+  .sidebar {
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    width: 260px;
+    transform: translateX(-100%);
+    z-index: 300;
+    transition: transform .25s cubic-bezier(.4,0,.2,1);
+    box-shadow: var(--shadow-lg);
+  }
+  .sidebar.open { transform: translateX(0); }
+
+  /* Main area fills screen */
+  .main { width: 100%; }
+
+  /* Topbar: show hamburger, hide some items */
+  .topbar { padding: 0 12px; }
+  .mobile-hamburger {
+    width: 36px; height: 36px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: transparent;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; cursor: pointer; color: var(--text-secondary);
+    flex-shrink: 0;
+  }
+  .topbar-search { display: none !important; }
+  .topbar-breadcrumb { display: none !important; }
+  .topbar-page-title {
+    flex: 1;
+    font-family: 'Fraunces', serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-primary);
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .topbar-right > .ai-btn { display: none; }
+  .topbar-right > .tooltip-wrap:nth-child(3),
+  .topbar-right > .tooltip-wrap:nth-child(4) { display: none; }
+  .topbar-right { gap: 6px; }
+
+  /* Content area with bottom nav offset */
+  .content {
+    overflow-y: auto;
+    height: calc(100dvh - var(--topbar-h) - var(--mobile-bottom-nav-h));
+    -webkit-overflow-scrolling: touch;
+    padding: 14px 12px calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+  .content::-webkit-scrollbar { display: none; }
+
+  /* Show mobile bottom nav */
+  .mobile-bottom-nav { display: block; }
+
+  /* Show FAB */
+  .mobile-fab { display: flex; }
+
+  /* Show mobile drawer overlay when open */
+  .mobile-drawer-overlay { display: block; }
+
+  /* ── Home page ── */
+  .home-header { padding: 4px 0 12px; }
+  .home-greeting { font-size: 20px; }
+  .home-subtitle { font-size: 12.5px; margin-top: 3px; }
+
+  /* KPI grid stays 2-col */
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .kpi-card { padding: 12px; }
+  .kpi-value { font-size: 20px; }
+
+  /* Quick actions: horizontal scroll */
+  .quick-actions {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    margin-bottom: 16px;
+    flex-wrap: nowrap;
+  }
+  .quick-actions::-webkit-scrollbar { display: none; }
+  .qa-btn {
+    flex-shrink: 0;
+    min-width: 80px;
+    padding: 10px 8px;
+    font-size: 11px;
+  }
+  .qa-icon { font-size: 20px; }
+
+  /* Charts grid: single column */
+  .grid-3, .grid-2 {
+    grid-template-columns: 1fr !important;
+    gap: 10px;
+  }
+
+  /* Cards */
+  .card { border-radius: var(--radius); }
+
+  /* ── AI task inline ── */
+  .ai-task-inline {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .ai-task-inline-content .ai-task-inline-sub { display: none; }
+
+  /* ── Module header ── */
+  .module-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .module-actions {
+    width: 100%;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+  }
+  .module-actions::-webkit-scrollbar { display: none; }
+  .module-actions .btn-primary { margin-left: auto; }
+  .module-title { font-size: 20px; }
+
+  /* ── Submodule grid → horizontal scroll ── */
+  .submodule-grid {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    grid-template-columns: unset;
+    margin-bottom: 14px;
+    padding-bottom: 4px;
+  }
+  .submodule-grid::-webkit-scrollbar { display: none; }
+  .submodule-card {
+    flex-shrink: 0;
+    min-width: 140px;
+    padding: 12px;
+  }
+  .submodule-stat { font-size: 20px; }
+
+  /* ── List controls ── */
+  .list-controls {
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 12px;
+  }
+  .search-input-wrap { width: 100%; order: -1; }
+  .list-controls > div:last-child { margin-left: 0; }
+  .select-wrap { flex: 1; }
+
+  /* ── Tables → hidden on mobile ── */
+  .data-table { display: none; }
+  .table-footer { display: none; }
+
+  /* ── Mobile doc cards ── */
+  .mobile-doc-card { display: block; }
+
+  /* ── Mobile list wrapper ── */
+  .mobile-card-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  /* ── Form page ── */
+  .form-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .form-actions {
+    width: 100%;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+  }
+  .form-actions::-webkit-scrollbar { display: none; }
+  .form-actions .btn-ghost { display: none; }
+  .form-layout { grid-template-columns: 1fr; }
+  .form-sidebar { display: none; }
+  .form-grid { grid-template-columns: 1fr; }
+  .form-field-full { grid-column: span 1; }
+  .docstatus-bar {
+    gap: 0;
+    overflow-x: auto;
+    margin-bottom: 12px;
+  }
+  .docstatus-bar::-webkit-scrollbar { display: none; }
+  .docstatus-step { min-width: 90px; font-size: 10.5px; padding: 7px 10px; }
+
+  /* Tabs strip scroll */
+  .tabs-strip {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+  }
+  .tabs-strip::-webkit-scrollbar { display: none; }
+  .tab-btn { white-space: nowrap; flex-shrink: 0; }
+
+  /* Child table */
+  .child-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .child-table { min-width: 560px; }
+
+  /* ── AI Employees page ── */
+  #page-ai-employees .grid-2 { grid-template-columns: 1fr !important; }
+
+  /* ── Storage card body ── */
+  .storage-files { display: none; }
+
+  /* ── Chart area ── */
+  .chart-area { height: 80px; }
+
+  /* Filter tags horizontal scroll */
+  .filter-row-mobile {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    padding: 0 0 4px;
+    margin-bottom: 12px;
+  }
+  .filter-row-mobile::-webkit-scrollbar { display: none; }
+  .fchip-m {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 5px 12px; border-radius: 20px;
+    font-size: 12px; font-weight: 500;
+    cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    border: 1px solid;
+  }
+  .fchip-m.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .fchip-m.idle { background: var(--surface); color: var(--text-secondary); border-color: var(--border); }
+}
+
+/* Scrollable tabs for sales */
+.module-tabs {
+  display: flex;
+  gap: 2px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 20px;
+  overflow-x: auto;
+  padding-bottom: 0;
+}
+.module-tabs::-webkit-scrollbar { display: none; }
+
+/* Empty state */
+.empty-state {
+  text-align: center;
+  padding: 48px 24px;
+}
+.empty-icon { font-size: 36px; opacity: 0.3; margin-bottom: 12px; }
+.empty-title { font-size: 15px; font-weight: 600; color: var(--text-primary); }
+.empty-sub { font-size: 13px; color: var(--text-tertiary); margin-top: 4px; }
+
+/* Loading skeleton */
+.skeleton {
+  background: linear-gradient(90deg, var(--surface-2) 25%, var(--surface-3) 50%, var(--surface-2) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: 4px;
+}
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Tooltip */
+.tooltip-wrap { position: relative; }
+.tooltip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%; transform: translateX(-50%);
+  background: var(--text-primary);
+  color: white;
+  font-size: 11px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.tooltip-wrap:hover .tooltip { opacity: 1; }
+
+/* gdrive integration indicator */
+.gdrive-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--text-tertiary);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 7px;
+}
+
+/* AI task inline */
+.ai-task-inline {
+  background: var(--ai-light);
+  border: 1px solid #D4BCFF;
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ai-task-inline-icon { font-size: 16px; flex-shrink: 0; }
+.ai-task-inline-content { flex: 1; }
+.ai-task-inline-title { font-size: 12.5px; font-weight: 500; color: var(--ai); }
+.ai-task-inline-sub { font-size: 11px; color: var(--text-tertiary); margin-top: 1px; }
+.ai-task-inline-actions { display: flex; gap: 5px; }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">F</div>
+      <span class="logo-text">FlowOS</span>
+      <span class="logo-badge">AI</span>
+    </div>
+
+    <div class="sidebar-search">
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input type="text" placeholder="Search modules, docs…" />
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Workspace</div>
+
+      <div class="nav-item" onclick="showPage('home')">
+        <span class="nav-icon">⊞</span>
+        <span class="nav-label">Dashboard</span>
+      </div>
+
+      <div class="nav-item" onclick="showPage('ai-employees')">
+        <span class="nav-icon">✦</span>
+        <span class="nav-label">AI Employees</span>
+        <span class="nav-badge ai">3</span>
+      </div>
+
+      <div class="nav-section-label">Modules</div>
+
+      <div class="nav-group">
+        <div class="nav-group-header open" onclick="toggleGroup(this)">
+          <span class="nav-icon">↗</span>
+          <span class="nav-label">Sales</span>
+          <span class="nav-chevron">▶</span>
+        </div>
+        <div class="nav-sub open">
+          <div class="nav-sub-item" onclick="showPage('sales-list'); setActiveSub('leads')">
+            <span class="nav-sub-dot"></span>Lead
+          </div>
+          <div class="nav-sub-item" onclick="showPage('sales-list'); setActiveSub('quotation')">
+            <span class="nav-sub-dot"></span>Quotation
+          </div>
+          <div class="nav-sub-item active" onclick="showPage('sales-list'); setActiveSub('proforma')">
+            <span class="nav-sub-dot"></span>Proforma Invoice
+          </div>
+          <div class="nav-sub-item" onclick="showPage('sales-list'); setActiveSub('orders')">
+            <span class="nav-sub-dot"></span>Sales Order
+          </div>
+          <div class="nav-sub-item" onclick="showPage('sales-list'); setActiveSub('invoice')">
+            <span class="nav-sub-dot"></span>Sales Invoice
+          </div>
+          <div class="nav-sub-item" onclick="showPage('sales-list'); setActiveSub('customer')">
+            <span class="nav-sub-dot"></span>Customer
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-header" onclick="toggleGroup(this)">
+          <span class="nav-icon">↙</span>
+          <span class="nav-label">Buying</span>
+          <span class="nav-chevron">▶</span>
+        </div>
+        <div class="nav-sub">
+          <div class="nav-sub-item"><span class="nav-sub-dot"></span>Supplier</div>
+          <div class="nav-sub-item"><span class="nav-sub-dot"></span>Purchase Order</div>
+          <div class="nav-sub-item"><span class="nav-sub-dot"></span>Material Request</div>
+        </div>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-header" onclick="toggleGroup(this)">
+          <span class="nav-icon">◫</span>
+          <span class="nav-label">Stock</span>
+          <span class="nav-chevron">▶</span>
+        </div>
+        <div class="nav-sub">
+          <div class="nav-sub-item"><span class="nav-sub-dot"></span>Item</div>
+          <div class="nav-sub-item"><span class="nav-sub-dot"></span>Warehouse</div>
+          <div class="nav-sub-item"><span class="nav-sub-dot"></span>Stock Entry</div>
+        </div>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-header" onclick="toggleGroup(this)">
+          <span class="nav-icon">₹</span>
+          <span class="nav-label">Accounting</span>
+          <span class="nav-chevron">▶</span>
+          <span class="nav-badge warn">2</span>
+        </div>
+        <div class="nav-sub">
+          <div class="nav-sub-item"><span class="nav-sub-dot"></span>Chart of Accounts</div>
+          <div class="nav-sub-item"><span class="nav-sub-dot"></span>Journal Entry</div>
+          <div class="nav-sub-item"><span class="nav-sub-dot"></span>Payment Entry</div>
+        </div>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-header" onclick="toggleGroup(this)">
+          <span class="nav-icon">◎</span>
+          <span class="nav-label">CRM</span>
+          <span class="nav-chevron">▶</span>
+        </div>
+        <div class="nav-sub">
+          <div class="nav-sub-item"><span class="nav-sub-dot"></span>Lead</div>
+          <div class="nav-sub-item"><span class="nav-sub-dot"></span>Opportunity</div>
+        </div>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-header" onclick="toggleGroup(this)">
+          <span class="nav-icon">◻</span>
+          <span class="nav-label">Projects</span>
+          <span class="nav-chevron">▶</span>
+        </div>
+        <div class="nav-sub">
+          <div class="nav-sub-item"><span class="nav-sub-dot"></span>Project</div>
+          <div class="nav-sub-item"><span class="nav-sub-dot"></span>Task</div>
+        </div>
+      </div>
+
+      <div class="nav-section-label">Storage</div>
+      <div class="nav-item" onclick="showPage('home')">
+        <span class="nav-icon">▲</span>
+        <span class="nav-label">Google Drive</span>
+        <span class="gdrive-badge">68%</span>
+      </div>
+
+      <div class="nav-section-label">Settings</div>
+      <div class="nav-item">
+        <span class="nav-icon">⚙</span>
+        <span class="nav-label">Settings</span>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="avatar">SJ</div>
+        <div class="user-info">
+          <div class="user-name">Sarah Johnson</div>
+          <div class="user-role">Sales Chief</div>
+        </div>
+        <span style="color:var(--text-tertiary);font-size:12px;">⋯</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <button class="mobile-hamburger" onclick="toggleMobileDrawer()" aria-label="Menu">☰</button>
+      <div class="topbar-breadcrumb">
+        <span>FlowOS</span>
+        <span class="breadcrumb-sep">›</span>
+        <span id="breadcrumb-module">Sales</span>
+        <span class="breadcrumb-sep">›</span>
+        <span class="breadcrumb-current" id="breadcrumb-page">Proforma Invoice</span>
+      </div>
+      <div class="topbar-page-title" id="mobile-page-title">FlowOS</div>
+      <div class="topbar-right topbar-actions">
+        <button class="ai-btn" onclick="toggleAI()">
+          <div class="ai-pulse"></div>
+          AI Assistant
+        </button>
+        <div class="tooltip-wrap">
+          <div class="icon-btn notif-wrap" style="position:relative">
+            🔔
+            <div class="notif-count">4</div>
+          </div>
+          <div class="tooltip">4 pending approvals</div>
+        </div>
+        <div class="tooltip-wrap">
+          <div class="icon-btn">⌘</div>
+          <div class="tooltip">Command palette</div>
+        </div>
+        <div class="tooltip-wrap">
+          <div class="icon-btn">?</div>
+          <div class="tooltip">Help</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+      <!-- ═══════════ HOME PAGE ═══════════ -->
+      <div id="page-home" class="page active">
+
+        <div class="home-header">
+          <div class="home-greeting">Good morning, <em>Sarah</em> 👋</div>
+          <div class="home-subtitle">Here's what's happening with your business today — 3 AI tasks awaiting your approval.</div>
+        </div>
+
+        <!-- AI Tasks Banner -->
+        <div class="ai-task-inline" style="margin-bottom:20px">
+          <div class="ai-task-inline-icon">✦</div>
+          <div class="ai-task-inline-content">
+            <div class="ai-task-inline-title">Sales Agent queued 3 tasks for your approval</div>
+            <div class="ai-task-inline-sub">Create Lead (TechCorp) · Update Contact (Sarah W.) · Generate Proposal (Q1 Integration)</div>
+          </div>
+          <div class="ai-task-inline-actions">
+            <button class="btn-xs review" onclick="showPage('ai-employees')">Review</button>
+          </div>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="kpi-grid">
+          <div class="kpi-card success">
+            <div class="kpi-label">Sales This Month</div>
+            <div class="kpi-value">₹48.2L</div>
+            <div class="kpi-change up">▲ 12.4% vs last month</div>
+            <div class="kpi-icon">↗</div>
+            <div class="kpi-bar"><div class="kpi-bar-fill" style="width:72%"></div></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Open Orders</div>
+            <div class="kpi-value">24</div>
+            <div class="kpi-change up">▲ 3 new today</div>
+            <div class="kpi-icon">◫</div>
+            <div class="kpi-bar"><div class="kpi-bar-fill" style="width:45%"></div></div>
+          </div>
+          <div class="kpi-card warning">
+            <div class="kpi-label">Low Stock Items</div>
+            <div class="kpi-value">7</div>
+            <div class="kpi-change down">▼ Needs reorder</div>
+            <div class="kpi-icon">⚠</div>
+            <div class="kpi-bar"><div class="kpi-bar-fill" style="width:30%;background:var(--warning)"></div></div>
+          </div>
+          <div class="kpi-card danger">
+            <div class="kpi-label">Pending Invoices</div>
+            <div class="kpi-value">₹12.8L</div>
+            <div class="kpi-change down">▼ 5 overdue</div>
+            <div class="kpi-icon">₹</div>
+            <div class="kpi-bar"><div class="kpi-bar-fill" style="width:55%;background:var(--danger)"></div></div>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+          <button class="qa-btn" onclick="showPage('form')">
+            <div class="qa-icon">📄</div>
+            <div class="qa-label">New Sales Order</div>
+          </button>
+          <button class="qa-btn">
+            <div class="qa-icon">👤</div>
+            <div class="qa-label">Add Customer</div>
+          </button>
+          <button class="qa-btn">
+            <div class="qa-icon">📦</div>
+            <div class="qa-label">New Item</div>
+          </button>
+          <button class="qa-btn" onclick="showPage('ai-employees')">
+            <div class="qa-icon">✦</div>
+            <div class="qa-label">AI Task Queue</div>
+          </button>
+        </div>
+
+        <!-- Charts + Recent -->
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Sales Trend</div>
+                <div class="card-subtitle">Last 12 months revenue</div>
+              </div>
+              <span class="card-action">Export</span>
+            </div>
+            <div class="card-body">
+              <div class="chart-area">
+                <div class="chart-bar-wrap"><div class="chart-bar med" style="height:55%"></div><div class="chart-label">Jun</div></div>
+                <div class="chart-bar-wrap"><div class="chart-bar med" style="height:45%"></div><div class="chart-label">Jul</div></div>
+                <div class="chart-bar-wrap"><div class="chart-bar med" style="height:65%"></div><div class="chart-label">Aug</div></div>
+                <div class="chart-bar-wrap"><div class="chart-bar med" style="height:48%"></div><div class="chart-label">Sep</div></div>
+                <div class="chart-bar-wrap"><div class="chart-bar med" style="height:72%"></div><div class="chart-label">Oct</div></div>
+                <div class="chart-bar-wrap"><div class="chart-bar med" style="height:60%"></div><div class="chart-label">Nov</div></div>
+                <div class="chart-bar-wrap"><div class="chart-bar med" style="height:80%"></div><div class="chart-label">Dec</div></div>
+                <div class="chart-bar-wrap"><div class="chart-bar med" style="height:55%"></div><div class="chart-label">Jan</div></div>
+                <div class="chart-bar-wrap"><div class="chart-bar med" style="height:68%"></div><div class="chart-label">Feb</div></div>
+                <div class="chart-bar-wrap"><div class="chart-bar med" style="height:75%"></div><div class="chart-label">Mar</div></div>
+                <div class="chart-bar-wrap"><div class="chart-bar med" style="height:62%"></div><div class="chart-label">Apr</div></div>
+                <div class="chart-bar-wrap"><div class="chart-bar highlight" style="height:90%"></div><div class="chart-label">May</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Cloud Storage</div>
+                <div class="card-subtitle">Google Drive · 68 of 100 GB</div>
+              </div>
+              <span class="card-action">Open Drive</span>
+            </div>
+            <div class="card-body">
+              <div class="storage-bar">
+                <div class="storage-bar-fill"></div>
+              </div>
+              <div class="storage-meta">
+                <span>68 GB used</span>
+                <span>32 GB free</span>
+              </div>
+              <div class="storage-files">
+                <div class="storage-file">
+                  <div class="file-icon pdf">📄</div>
+                  <div class="file-info">
+                    <div class="file-name">Q2-Sales-Report.pdf</div>
+                    <div class="file-meta">4.2 MB · Modified 2h ago</div>
+                  </div>
+                </div>
+                <div class="storage-file">
+                  <div class="file-icon sheet">📊</div>
+                  <div class="file-info">
+                    <div class="file-name">Inventory-May-2026.xlsx</div>
+                    <div class="file-meta">1.8 MB · Modified yesterday</div>
+                  </div>
+                </div>
+                <div class="storage-file">
+                  <div class="file-icon doc">📝</div>
+                  <div class="file-info">
+                    <div class="file-name">TechCorp-Proposal.docx</div>
+                    <div class="file-meta">890 KB · Modified 3d ago</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Documents -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Recent Documents</div>
+              <div class="card-subtitle">Sales orders and quotations from this week</div>
+            </div>
+            <span class="card-action" onclick="showPage('sales-list')">View all</span>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Document</th>
+                <th>Customer</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr onclick="showPage('form')">
+                <td><span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--accent)">PRF-2026-0042</span></td>
+                <td>TechCorp Solutions</td>
+                <td class="amount-cell">₹4,50,000</td>
+                <td><span class="status-badge open">Open</span></td>
+                <td style="color:var(--text-tertiary)">06 May 2026</td>
+                <td><button class="row-actions-btn">⋯</button></td>
+              </tr>
+              <tr>
+                <td><span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--accent)">SO-2026-0128</span></td>
+                <td>Acme Enterprises</td>
+                <td class="amount-cell">₹1,20,000</td>
+                <td><span class="status-badge submitted">Submitted</span></td>
+                <td style="color:var(--text-tertiary)">05 May 2026</td>
+                <td><button class="row-actions-btn">⋯</button></td>
+              </tr>
+              <tr>
+                <td><span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--accent)">QT-2026-0089</span></td>
+                <td>Global Tech Ltd</td>
+                <td class="amount-cell">₹87,500</td>
+                <td><span class="status-badge draft">Draft</span></td>
+                <td style="color:var(--text-tertiary)">04 May 2026</td>
+                <td><button class="row-actions-btn">⋯</button></td>
+              </tr>
+              <tr>
+                <td><span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--accent)">SO-2026-0127</span></td>
+                <td>Sunrise Industries</td>
+                <td class="amount-cell">₹2,35,000</td>
+                <td><span class="status-badge submitted">Submitted</span></td>
+                <td style="color:var(--text-tertiary)">03 May 2026</td>
+                <td><button class="row-actions-btn">⋯</button></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- Mobile card list (hidden on desktop) -->
+          <div class="mobile-card-list" id="home-mobile-cards">
+            <div class="mobile-doc-card" onclick="showPage('form')">
+              <div class="mdc-top"><span class="mdc-id">PRF-2026-0042</span><span class="mdc-amt">₹4,50,000</span></div>
+              <div class="mdc-name">TechCorp Solutions</div>
+              <div class="mdc-meta"><span class="status-badge open">Open</span><span>06 May 2026</span></div>
+            </div>
+            <div class="mobile-doc-card">
+              <div class="mdc-top"><span class="mdc-id">SO-2026-0128</span><span class="mdc-amt">₹1,20,000</span></div>
+              <div class="mdc-name">Acme Enterprises</div>
+              <div class="mdc-meta"><span class="status-badge submitted">Submitted</span><span>05 May 2026</span></div>
+            </div>
+            <div class="mobile-doc-card">
+              <div class="mdc-top"><span class="mdc-id">QT-2026-0089</span><span class="mdc-amt">₹87,500</span></div>
+              <div class="mdc-name">Global Tech Ltd</div>
+              <div class="mdc-meta"><span class="status-badge draft">Draft</span><span>04 May 2026</span></div>
+            </div>
+            <div class="mobile-doc-card">
+              <div class="mdc-top"><span class="mdc-id">SO-2026-0127</span><span class="mdc-amt">₹2,35,000</span></div>
+              <div class="mdc-name">Sunrise Industries</div>
+              <div class="mdc-meta"><span class="status-badge submitted">Submitted</span><span>03 May 2026</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════ SALES LIST PAGE ═══════════ -->
+      <div id="page-sales-list" class="page">
+
+        <!-- Module Overview -->
+        <div class="module-header">
+          <div class="module-title-wrap">
+            <div class="module-title">Sales</div>
+            <div class="module-subtitle">Manage your sales pipeline — leads, quotations, orders, invoices</div>
+          </div>
+          <div class="module-actions">
+            <button class="btn btn-secondary">⬇ Import</button>
+            <button class="btn btn-secondary">📊 Reports</button>
+            <button class="btn btn-primary" onclick="showPage('form')">+ New Document</button>
+          </div>
+        </div>
+
+        <!-- Submodule cards -->
+        <div class="submodule-grid">
+          <div class="submodule-card" onclick="setActiveSub('leads')">
+            <div class="submodule-icon">◎</div>
+            <div class="submodule-name">Leads</div>
+            <div class="submodule-count">42 total</div>
+            <div class="submodule-stat">18 <span style="font-size:13px;color:var(--text-tertiary);font-family:'DM Sans'">open</span></div>
+            <div class="submodule-trend">▲ 5 new this week</div>
+          </div>
+          <div class="submodule-card" onclick="setActiveSub('quotation')">
+            <div class="submodule-icon">📋</div>
+            <div class="submodule-name">Quotation</div>
+            <div class="submodule-count">31 total</div>
+            <div class="submodule-stat">12 <span style="font-size:13px;color:var(--text-tertiary);font-family:'DM Sans'">open</span></div>
+            <div class="submodule-trend">▲ ₹18.5L pipeline</div>
+          </div>
+          <div class="submodule-card active-sub" onclick="setActiveSub('proforma')">
+            <div class="submodule-icon" style="background:var(--accent-light)">📑</div>
+            <div class="submodule-name">Proforma Invoice</div>
+            <div class="submodule-count">28 total</div>
+            <div class="submodule-stat">8 <span style="font-size:13px;color:var(--text-tertiary);font-family:'DM Sans'">pending</span></div>
+            <div class="submodule-trend">▲ ₹24.3L value</div>
+          </div>
+          <div class="submodule-card" onclick="setActiveSub('orders')">
+            <div class="submodule-icon">📦</div>
+            <div class="submodule-name">Sales Order</div>
+            <div class="submodule-count">156 total</div>
+            <div class="submodule-stat">24 <span style="font-size:13px;color:var(--text-tertiary);font-family:'DM Sans'">open</span></div>
+            <div class="submodule-trend">▲ ₹48.2L this month</div>
+          </div>
+        </div>
+
+        <!-- List controls -->
+        <div class="list-controls">
+          <div class="search-input-wrap">
+            <span class="search-input-icon">⌕</span>
+            <input class="search-input" type="text" placeholder="Search proforma invoices…" />
+          </div>
+          <span class="filter-tag">Status: Open <span class="remove">×</span></span>
+          <button class="btn btn-secondary" style="font-size:12px">⊞ Filter</button>
+          <div class="select-wrap">
+            <select class="select-input">
+              <option>Date: Newest first</option>
+              <option>Date: Oldest first</option>
+              <option>Amount: High to Low</option>
+            </select>
+            <span class="select-chevron">▾</span>
+          </div>
+          <div style="margin-left:auto;display:flex;gap:6px">
+            <button class="btn btn-secondary" style="font-size:12px">⬇ Export</button>
+            <button class="btn btn-primary" onclick="showPage('form')">+ New</button>
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div class="table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th class="checkbox-cell"><input type="checkbox" class="checkbox"></th>
+                <th>ID ↕</th>
+                <th>Customer ↕</th>
+                <th>Amount ↕</th>
+                <th>Status</th>
+                <th>Valid Until</th>
+                <th>Sales Agent</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr onclick="showPage('form')">
+                <td class="checkbox-cell"><input type="checkbox" class="checkbox" onclick="event.stopPropagation()"></td>
+                <td><span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--accent)">PRF-2026-0042</span></td>
+                <td><span style="font-weight:500">TechCorp Solutions</span></td>
+                <td class="amount-cell">₹4,50,000</td>
+                <td><span class="status-badge open">Open</span></td>
+                <td style="color:var(--text-tertiary)">20 May 2026</td>
+                <td style="color:var(--text-secondary)">Sales Agent ✦</td>
+                <td><button class="row-actions-btn">⋯</button></td>
+              </tr>
+              <tr>
+                <td class="checkbox-cell"><input type="checkbox" class="checkbox" onclick="event.stopPropagation()"></td>
+                <td><span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--accent)">PRF-2026-0041</span></td>
+                <td><span style="font-weight:500">Acme Enterprises</span></td>
+                <td class="amount-cell">₹1,80,000</td>
+                <td><span class="status-badge submitted">Submitted</span></td>
+                <td style="color:var(--text-tertiary)">15 May 2026</td>
+                <td style="color:var(--text-secondary)">Sarah Johnson</td>
+                <td><button class="row-actions-btn">⋯</button></td>
+              </tr>
+              <tr>
+                <td class="checkbox-cell"><input type="checkbox" class="checkbox" onclick="event.stopPropagation()"></td>
+                <td><span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--accent)">PRF-2026-0040</span></td>
+                <td><span style="font-weight:500">Global Tech Ltd</span></td>
+                <td class="amount-cell">₹87,500</td>
+                <td><span class="status-badge draft">Draft</span></td>
+                <td style="color:var(--text-tertiary)">12 May 2026</td>
+                <td style="color:var(--text-secondary)">Sales Agent ✦</td>
+                <td><button class="row-actions-btn">⋯</button></td>
+              </tr>
+              <tr>
+                <td class="checkbox-cell"><input type="checkbox" class="checkbox" onclick="event.stopPropagation()"></td>
+                <td><span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--accent)">PRF-2026-0039</span></td>
+                <td><span style="font-weight:500">Sunrise Industries</span></td>
+                <td class="amount-cell">₹3,25,000</td>
+                <td><span class="status-badge pending">Pending</span></td>
+                <td style="color:var(--text-tertiary)">10 May 2026</td>
+                <td style="color:var(--text-secondary)">Rahul Mehta</td>
+                <td><button class="row-actions-btn">⋯</button></td>
+              </tr>
+              <tr>
+                <td class="checkbox-cell"><input type="checkbox" class="checkbox" onclick="event.stopPropagation()"></td>
+                <td><span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--accent)">PRF-2026-0038</span></td>
+                <td><span style="font-weight:500">Pioneer Corp</span></td>
+                <td class="amount-cell">₹5,75,000</td>
+                <td><span class="status-badge cancelled">Cancelled</span></td>
+                <td style="color:var(--text-tertiary)">02 May 2026</td>
+                <td style="color:var(--text-secondary)">Sales Agent ✦</td>
+                <td><button class="row-actions-btn">⋯</button></td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="table-footer">
+            <div class="table-count">Showing 5 of 28 records</div>
+            <div class="pagination">
+              <div class="page-btn">‹</div>
+              <div class="page-btn active">1</div>
+              <div class="page-btn">2</div>
+              <div class="page-btn">3</div>
+              <div class="page-btn">›</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mobile filter chips -->
+        <div class="filter-row-mobile" id="sales-filter-chips" style="display:none">
+          <span class="fchip-m active">All</span>
+          <span class="fchip-m idle">Open</span>
+          <span class="fchip-m idle">Submitted</span>
+          <span class="fchip-m idle">Draft</span>
+          <span class="fchip-m idle">Pending</span>
+        </div>
+        <!-- Mobile card list -->
+        <div class="mobile-card-list" id="sales-mobile-cards">
+          <div class="mobile-doc-card" onclick="showPage('form')">
+            <div class="mdc-top"><span class="mdc-id">PRF-2026-0042</span><span class="mdc-amt">₹4,50,000</span></div>
+            <div class="mdc-name">TechCorp Solutions</div>
+            <div class="mdc-meta"><span class="status-badge open">Open</span><span class="mdc-agent">✦ Sales Agent</span></div>
+          </div>
+          <div class="mobile-doc-card">
+            <div class="mdc-top"><span class="mdc-id">PRF-2026-0041</span><span class="mdc-amt">₹1,80,000</span></div>
+            <div class="mdc-name">Acme Enterprises</div>
+            <div class="mdc-meta"><span class="status-badge submitted">Submitted</span><span>Sarah Johnson</span></div>
+          </div>
+          <div class="mobile-doc-card">
+            <div class="mdc-top"><span class="mdc-id">PRF-2026-0040</span><span class="mdc-amt">₹87,500</span></div>
+            <div class="mdc-name">Global Tech Ltd</div>
+            <div class="mdc-meta"><span class="status-badge draft">Draft</span><span class="mdc-agent">✦ Sales Agent</span></div>
+          </div>
+          <div class="mobile-doc-card">
+            <div class="mdc-top"><span class="mdc-id">PRF-2026-0039</span><span class="mdc-amt">₹3,25,000</span></div>
+            <div class="mdc-name">Sunrise Industries</div>
+            <div class="mdc-meta"><span class="status-badge pending">Pending</span><span>Rahul Mehta</span></div>
+          </div>
+          <div class="mobile-doc-card">
+            <div class="mdc-top"><span class="mdc-id">PRF-2026-0038</span><span class="mdc-amt">₹5,75,000</span></div>
+            <div class="mdc-name">Pioneer Corp</div>
+            <div class="mdc-meta"><span class="status-badge cancelled">Cancelled</span><span class="mdc-agent">✦ Sales Agent</span></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ═══════════ FORM PAGE (Proforma Invoice) ═══════════ -->
+      <div id="page-form" class="page">
+
+        <div class="form-header">
+          <div class="form-title-wrap">
+            <div class="form-doc-id">PRF-2026-0042</div>
+            <div class="form-doc-title">Proforma Invoice</div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-ghost">🖨 Print</button>
+            <button class="btn btn-ghost">✉ Email</button>
+            <button class="btn btn-secondary">⋯ More</button>
+            <button class="btn btn-secondary">Save Draft</button>
+            <button class="btn btn-primary">✓ Submit</button>
+          </div>
+        </div>
+
+        <!-- Doc status bar -->
+        <div class="docstatus-bar">
+          <div class="docstatus-step done"><span class="docstatus-dot"></span>Draft Saved</div>
+          <div class="docstatus-step current"><span class="docstatus-dot"></span>In Review</div>
+          <div class="docstatus-step">Submitted</div>
+          <div class="docstatus-step">Converted to Invoice</div>
+        </div>
+
+        <!-- AI suggestion banner -->
+        <div class="ai-task-inline" style="margin-bottom:16px">
+          <div class="ai-task-inline-icon">✦</div>
+          <div class="ai-task-inline-content">
+            <div class="ai-task-inline-title">Sales Agent drafted this proforma based on your email thread with TechCorp</div>
+            <div class="ai-task-inline-sub">Review all fields below. Changes will be tracked. Approve to submit.</div>
+          </div>
+          <div class="ai-task-inline-actions">
+            <button class="btn-xs approve">✓ Approve</button>
+            <button class="btn-xs reject">✗ Reject</button>
+          </div>
+        </div>
+
+        <div class="form-layout">
+          <div class="form-main">
+
+            <!-- Tabs -->
+            <div class="form-section" style="overflow:visible">
+              <div class="tabs-strip">
+                <button class="tab-btn active" onclick="switchTab(this,'tab-details')">Details</button>
+                <button class="tab-btn" onclick="switchTab(this,'tab-items')">Items & Pricing</button>
+                <button class="tab-btn" onclick="switchTab(this,'tab-terms')">Terms & Conditions</button>
+                <button class="tab-btn" onclick="switchTab(this,'tab-more')">More Info</button>
+              </div>
+
+              <!-- TAB: Details -->
+              <div id="tab-details" class="tab-content active" style="padding:18px">
+                <div class="form-grid">
+                  <div class="form-field">
+                    <label class="form-label">Customer <span class="required">*</span></label>
+                    <div class="link-field-wrap">
+                      <input class="form-input" type="text" value="TechCorp Solutions" placeholder="Search customer…" />
+                      <span class="link-field-icon">↗</span>
+                    </div>
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label">Customer Name</label>
+                    <input class="form-input" type="text" value="TechCorp Solutions Pvt Ltd" readonly />
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label">Posting Date <span class="required">*</span></label>
+                    <input class="form-input" type="date" value="2026-05-06" />
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label">Valid Until <span class="required">*</span></label>
+                    <input class="form-input" type="date" value="2026-05-20" />
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label">Currency <span class="required">*</span></label>
+                    <select class="form-select">
+                      <option selected>INR</option>
+                      <option>USD</option>
+                      <option>EUR</option>
+                    </select>
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label">Exchange Rate</label>
+                    <input class="form-input" type="number" value="1.00" />
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label">Sales Person</label>
+                    <div class="link-field-wrap">
+                      <input class="form-input" type="text" value="Sales Agent ✦ (AI)" readonly style="color:var(--ai);background:var(--ai-light)" />
+                      <span class="link-field-icon">↗</span>
+                    </div>
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label">Territory</label>
+                    <select class="form-select">
+                      <option selected>India</option>
+                      <option>International</option>
+                    </select>
+                  </div>
+                  <div class="form-field form-field-full">
+                    <label class="form-label">Customer Address</label>
+                    <input class="form-input" type="text" value="42, Whitefield Main Road, Bangalore — 560066, Karnataka, India" />
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label">Contact Person</label>
+                    <div class="link-field-wrap">
+                      <input class="form-input" type="text" value="Ravi Kumar" />
+                      <span class="link-field-icon">↗</span>
+                    </div>
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label">Contact Email</label>
+                    <input class="form-input" type="email" value="ravi@techcorp.in" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- TAB: Items -->
+              <div id="tab-items" class="tab-content" style="padding:18px">
+                <div class="child-table-wrap">
+                  <table class="child-table">
+                    <thead>
+                      <tr>
+                        <th style="width:30px">#</th>
+                        <th style="width:200px">Item Code</th>
+                        <th>Description</th>
+                        <th style="width:70px">Qty</th>
+                        <th style="width:70px">UOM</th>
+                        <th style="width:100px">Rate (₹)</th>
+                        <th style="width:110px">Amount (₹)</th>
+                        <th style="width:30px"></th>
+                      </tr>
+                    </thead>
+                    <tbody id="items-tbody">
+                      <tr>
+                        <td style="padding:9px 10px;color:var(--text-tertiary);font-size:12px">1</td>
+                        <td><input class="child-input" type="text" value="SAAS-ENT-001" oninput="calcRow(this)" /></td>
+                        <td><input class="child-input" type="text" value="FlowOS Enterprise License (Annual)" /></td>
+                        <td><input class="child-input" type="number" value="5" oninput="calcRow(this)" style="text-align:right" /></td>
+                        <td><input class="child-input" type="text" value="Nos" /></td>
+                        <td><input class="child-input" type="number" value="75000" oninput="calcRow(this)" style="text-align:right;font-family:'DM Mono',monospace" /></td>
+                        <td style="font-family:'DM Mono',monospace;font-size:12.5px;padding:9px 10px;text-align:right;font-weight:500" class="row-amt">3,75,000</td>
+                        <td><button class="btn-del-row">✕</button></td>
+                      </tr>
+                      <tr>
+                        <td style="padding:9px 10px;color:var(--text-tertiary);font-size:12px">2</td>
+                        <td><input class="child-input" type="text" value="IMPL-STD-002" /></td>
+                        <td><input class="child-input" type="text" value="Implementation & Onboarding Services" /></td>
+                        <td><input class="child-input" type="number" value="1" style="text-align:right" /></td>
+                        <td><input class="child-input" type="text" value="Lot" /></td>
+                        <td><input class="child-input" type="number" value="50000" style="text-align:right;font-family:'DM Mono',monospace" /></td>
+                        <td style="font-family:'DM Mono',monospace;font-size:12.5px;padding:9px 10px;text-align:right;font-weight:500" class="row-amt">50,000</td>
+                        <td><button class="btn-del-row">✕</button></td>
+                      </tr>
+                      <tr>
+                        <td style="padding:9px 10px;color:var(--text-tertiary);font-size:12px">3</td>
+                        <td><input class="child-input" type="text" value="TRNG-GRP-003" /></td>
+                        <td><input class="child-input" type="text" value="Group Training Sessions (10 hours)" /></td>
+                        <td><input class="child-input" type="number" value="1" style="text-align:right" /></td>
+                        <td><input class="child-input" type="text" value="Lot" /></td>
+                        <td><input class="child-input" type="number" value="25000" style="text-align:right;font-family:'DM Mono',monospace" /></td>
+                        <td style="font-family:'DM Mono',monospace;font-size:12.5px;padding:9px 10px;text-align:right;font-weight:500" class="row-amt">25,000</td>
+                        <td><button class="btn-del-row">✕</button></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <div class="child-table-footer">
+                    <button class="btn-add-row" onclick="addRow()">+ Add Row</button>
+                    <div class="row-total" id="subtotal-display">Subtotal: ₹4,50,000</div>
+                  </div>
+                </div>
+
+                <!-- Totals -->
+                <div class="totals-grid">
+                  <div class="total-row">
+                    <span>Subtotal</span>
+                    <span class="total-amount">₹4,50,000</span>
+                  </div>
+                  <div class="total-row">
+                    <span>Discount (0%)</span>
+                    <span class="total-amount">— ₹0</span>
+                  </div>
+                  <div class="total-row">
+                    <span>GST @ 18%</span>
+                    <span class="total-amount">₹81,000</span>
+                  </div>
+                  <div class="total-row grand">
+                    <span>Grand Total</span>
+                    <span class="total-amount">₹5,31,000</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- TAB: Terms -->
+              <div id="tab-terms" class="tab-content" style="padding:18px">
+                <div class="form-grid">
+                  <div class="form-field">
+                    <label class="form-label">Payment Terms</label>
+                    <select class="form-select">
+                      <option selected>Net 30</option>
+                      <option>Net 15</option>
+                      <option>Due on Receipt</option>
+                      <option>50% Advance</option>
+                    </select>
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label">Delivery Date</label>
+                    <input class="form-input" type="date" value="2026-06-01" />
+                  </div>
+                  <div class="form-field form-field-full">
+                    <label class="form-label">Terms & Conditions</label>
+                    <textarea class="form-textarea" style="min-height:120px">1. This proforma invoice is valid for 14 days from the date of issue.
+2. Payment terms: 50% advance, 50% on delivery.
+3. Prices are inclusive of GST @ 18%.
+4. Delivery subject to availability and confirmation of order.
+5. This is not a tax invoice.</textarea>
+                  </div>
+                  <div class="form-field form-field-full">
+                    <label class="form-label">Internal Notes</label>
+                    <textarea class="form-textarea" placeholder="Internal notes (not visible to customer)…">TechCorp's procurement cycle requires approval from their CTO. Follow up by 12 May if no response.</textarea>
+                  </div>
+                </div>
+              </div>
+
+              <!-- TAB: More -->
+              <div id="tab-more" class="tab-content" style="padding:18px">
+                <div class="form-grid">
+                  <div class="form-field">
+                    <label class="form-label">Company</label>
+                    <select class="form-select">
+                      <option selected>FlowOS Technologies Pvt Ltd</option>
+                    </select>
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label">Cost Center</label>
+                    <div class="link-field-wrap">
+                      <input class="form-input" type="text" value="Sales — FlowOS" />
+                      <span class="link-field-icon">↗</span>
+                    </div>
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label">Project</label>
+                    <div class="link-field-wrap">
+                      <input class="form-input" type="text" placeholder="Link to project…" />
+                      <span class="link-field-icon">↗</span>
+                    </div>
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label">Source</label>
+                    <select class="form-select">
+                      <option>Email</option>
+                      <option selected>Cold Call</option>
+                      <option>Referral</option>
+                      <option>Website</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Form Sidebar -->
+          <div class="form-sidebar">
+
+            <!-- Metadata -->
+            <div class="side-panel">
+              <div class="side-panel-header">Document Info</div>
+              <div class="side-panel-body">
+                <div class="meta-row">
+                  <div class="meta-label">Status</div>
+                  <div><span class="status-badge open">Open</span></div>
+                </div>
+                <div class="meta-row">
+                  <div class="meta-label">Created By</div>
+                  <div class="meta-value" style="color:var(--ai)">✦ Sales Agent (AI)</div>
+                </div>
+                <div class="meta-row">
+                  <div class="meta-label">Created On</div>
+                  <div class="meta-value">06 May 2026, 10:30 AM</div>
+                </div>
+                <div class="meta-row">
+                  <div class="meta-label">Modified By</div>
+                  <div class="meta-value">Sarah Johnson</div>
+                </div>
+                <div class="meta-row">
+                  <div class="meta-label">Modified On</div>
+                  <div class="meta-value">06 May 2026, 11:15 AM</div>
+                </div>
+                <div class="meta-row">
+                  <div class="meta-label">Amended From</div>
+                  <div class="meta-value" style="color:var(--text-tertiary)">—</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Attachments -->
+            <div class="side-panel">
+              <div class="side-panel-header">
+                Attachments
+                <span style="font-size:11px;color:var(--text-tertiary)">2 files</span>
+              </div>
+              <div class="side-panel-body">
+                <div class="attachment-item">
+                  <div class="att-icon">📄</div>
+                  <div class="att-name">TechCorp-Requirements.pdf</div>
+                  <span class="att-action">↓</span>
+                </div>
+                <div class="attachment-item">
+                  <div class="att-icon">📊</div>
+                  <div class="att-name">Pricing-Sheet-Q2.xlsx</div>
+                  <span class="att-action">↓</span>
+                </div>
+                <div class="upload-area">
+                  <div class="upload-text">Drop files or <span>browse</span></div>
+                  <div class="upload-text" style="margin-top:3px;font-size:10.5px">Also saves to Google Drive</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Timeline -->
+            <div class="side-panel">
+              <div class="side-panel-header">Activity</div>
+              <div class="side-panel-body">
+                <div class="timeline">
+                  <div class="timeline-item">
+                    <div class="timeline-icon" style="background:var(--ai-light);font-size:10px">✦</div>
+                    <div class="timeline-content">
+                      <div class="timeline-text"><strong>Sales Agent</strong> created this document from email thread</div>
+                      <div class="timeline-time">Today, 10:30 AM</div>
+                    </div>
+                  </div>
+                  <div class="timeline-item">
+                    <div class="timeline-icon">👤</div>
+                    <div class="timeline-content">
+                      <div class="timeline-text"><strong>Sarah J.</strong> updated payment terms to Net 30</div>
+                      <div class="timeline-time">Today, 11:15 AM</div>
+                    </div>
+                  </div>
+                  <div class="timeline-item">
+                    <div class="timeline-icon" style="background:var(--success-bg);font-size:10px">✉</div>
+                    <div class="timeline-content">
+                      <div class="timeline-text">Email sent to ravi@techcorp.in</div>
+                      <div class="timeline-time">Yesterday, 4:20 PM</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="comment-box">
+                  <textarea class="comment-input" placeholder="Add comment…"></textarea>
+                  <button class="btn btn-primary" style="padding:7px 10px;align-self:flex-end">→</button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════ AI EMPLOYEES PAGE ═══════════ -->
+      <div id="page-ai-employees" class="page">
+        <div class="module-header">
+          <div class="module-title-wrap">
+            <div class="module-title">AI Employees</div>
+            <div class="module-subtitle">3 tasks pending your approval · 2 agents active</div>
+          </div>
+          <div class="module-actions">
+            <button class="btn btn-secondary">⚙ Agent Settings</button>
+            <button class="btn btn-primary">+ Hire Agent</button>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:16px">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Pending Approvals</div>
+                <div class="card-subtitle">Review before committing to ERP</div>
+              </div>
+              <span class="card-action">Approve all low-risk</span>
+            </div>
+            <div class="card-body" style="padding:0">
+              <div style="padding:14px 18px;border-bottom:1px solid var(--border)">
+                <div class="ai-task-item">
+                  <div class="ai-avatar">✦</div>
+                  <div class="ai-task-content">
+                    <div class="ai-task-title">Create Lead — TechCorp Solutions</div>
+                    <div class="ai-task-meta">Sales Agent · Lead · low risk · just now</div>
+                    <div class="ai-task-actions">
+                      <button class="btn-xs approve">✓ Approve</button>
+                      <button class="btn-xs reject">✗ Reject</button>
+                      <button class="btn-xs review">Review</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div style="padding:14px 18px;border-bottom:1px solid var(--border)">
+                <div class="ai-task-item">
+                  <div class="ai-avatar">✦</div>
+                  <div class="ai-task-content">
+                    <div class="ai-task-title">Generate Proforma — Q1 Integration Package</div>
+                    <div class="ai-task-meta">Sales Agent · Proforma Invoice · ₹4,50,000 · medium risk</div>
+                    <div class="ai-task-actions">
+                      <button class="btn-xs approve">✓ Approve</button>
+                      <button class="btn-xs reject">✗ Reject</button>
+                      <button class="btn-xs review" onclick="showPage('form')">Review ↗</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div style="padding:14px 18px">
+                <div class="ai-task-item">
+                  <div class="ai-avatar" style="background:var(--warning-bg)">✦</div>
+                  <div class="ai-task-content">
+                    <div class="ai-task-title">Create Purchase Order — Office Supplies</div>
+                    <div class="ai-task-meta">Procurement Agent · Purchase Order · ₹12,400 · auto-approve eligible</div>
+                    <div class="ai-task-actions">
+                      <button class="btn-xs approve">✓ Approve</button>
+                      <button class="btn-xs reject">✗ Reject</button>
+                      <button class="btn-xs review">Review</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Agent Roster</div>
+                <div class="card-subtitle">Powered by PaperclipAI</div>
+              </div>
+            </div>
+            <div class="card-body" style="padding:0">
+              <div style="padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px">
+                <div class="ai-avatar" style="width:36px;height:36px;font-size:14px">✦</div>
+                <div style="flex:1">
+                  <div style="font-size:13px;font-weight:600">Sales Agent</div>
+                  <div style="font-size:11.5px;color:var(--text-tertiary)">Runs daily 9AM · ₹42 / ₹50 budget used</div>
+                </div>
+                <span class="status-badge open" style="font-size:11px">Active</span>
+              </div>
+              <div style="padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px">
+                <div class="ai-avatar" style="width:36px;height:36px;font-size:14px;background:var(--warning-bg)">✦</div>
+                <div style="flex:1">
+                  <div style="font-size:13px;font-weight:600">Procurement Agent</div>
+                  <div style="font-size:11.5px;color:var(--text-tertiary)">Runs every 2h · ₹18 / ₹30 budget used</div>
+                </div>
+                <span class="status-badge open" style="font-size:11px">Active</span>
+              </div>
+              <div style="padding:14px 18px;display:flex;align-items:center;gap:12px">
+                <div class="ai-avatar" style="width:36px;height:36px;font-size:14px;background:var(--surface-2)">✦</div>
+                <div style="flex:1">
+                  <div style="font-size:13px;font-weight:600">Accountant Agent</div>
+                  <div style="font-size:11.5px;color:var(--text-tertiary)">Runs daily 6PM · ₹5 / ₹20 budget used</div>
+                </div>
+                <span class="status-badge draft" style="font-size:11px">Idle</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Accomplished tasks -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Accomplished Tasks Today</div>
+            <span class="card-action">View all</span>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Task</th>
+                <th>Agent</th>
+                <th>ERP Document</th>
+                <th>Status</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Updated Contact: Sarah Wilson</td>
+                <td style="color:var(--ai)">✦ Sales Agent</td>
+                <td><span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--accent)">CONT-0089</span></td>
+                <td><span class="status-badge submitted">Committed</span></td>
+                <td style="color:var(--text-tertiary)">10:15 AM</td>
+              </tr>
+              <tr>
+                <td>Scheduled Meeting: Project Kickoff</td>
+                <td style="color:var(--ai)">✦ Sales Agent</td>
+                <td><span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--accent)">TASK-0201</span></td>
+                <td><span class="status-badge submitted">Committed</span></td>
+                <td style="color:var(--text-tertiary)">09:20 AM</td>
+              </tr>
+              <tr>
+                <td>Checked reorder levels — 7 items flagged</td>
+                <td style="color:var(--warning)">✦ Procurement Agent</td>
+                <td>—</td>
+                <td><span class="status-badge pending">Pending Action</span></td>
+                <td style="color:var(--text-tertiary)">08:00 AM</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- AI ASSISTANT PANEL -->
+<div class="overlay" id="overlay" onclick="toggleAI()"></div>
+<div class="ai-panel" id="ai-panel">
+  <div class="ai-panel-header">
+    <div class="ai-avatar" style="width:28px;height:28px;font-size:12px">✦</div>
+    <div class="ai-panel-title">AI Assistant</div>
+    <div class="ai-panel-close" onclick="toggleAI()">✕</div>
+  </div>
+  <div class="ai-panel-messages">
+    <div class="ai-msg from-ai">
+      <div class="ai-msg-bubble">Hello, Sarah! I'm your ERP assistant. I've drafted the TechCorp proforma invoice based on your email thread. Want me to send it for review?</div>
+    </div>
+    <div class="ai-msg from-user">
+      <div class="ai-msg-bubble">Yes, add 18% GST and send to my queue</div>
+    </div>
+    <div class="ai-msg from-ai">
+      <div class="ai-msg-bubble">Done. PRF-2026-0042 is now in your approval queue with GST applied. Grand total: ₹5,31,000. Tap "Review" to check before submitting.</div>
+    </div>
+  </div>
+  <div class="ai-panel-actions">
+    <div class="ai-quick-btns">
+      <button class="ai-quick-btn">Create new lead</button>
+      <button class="ai-quick-btn">Check stock levels</button>
+      <button class="ai-quick-btn">Draft quotation</button>
+      <button class="ai-quick-btn">Pending invoices</button>
+    </div>
+    <div class="ai-input-row">
+      <input class="ai-input" type="text" placeholder="Ask anything about your ERP…" />
+      <button class="ai-send-btn">→</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Page navigation
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+
+  // Update breadcrumb
+  const crumbs = {
+    'home': ['Home', 'Dashboard'],
+    'sales-list': ['Sales', 'Proforma Invoice'],
+    'form': ['Sales', 'PRF-2026-0042'],
+    'ai-employees': ['AI Employees', 'Task Queue'],
+  };
+  if (crumbs[id]) {
+    document.getElementById('breadcrumb-module').textContent = crumbs[id][0];
+    document.getElementById('breadcrumb-page').textContent = crumbs[id][1];
+  }
+}
+
+// Group toggle
+function toggleGroup(el) {
+  el.classList.toggle('open');
+  const sub = el.nextElementSibling;
+  if (sub) sub.classList.toggle('open');
+}
+
+// Tab switching
+function switchTab(btn, tabId) {
+  btn.closest('.form-section').querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  btn.closest('.form-section').querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Active submodule
+function setActiveSub(name) {
+  document.querySelectorAll('.submodule-card').forEach(c => c.classList.remove('active-sub'));
+}
+
+// AI panel
+function toggleAI() {
+  const panel = document.getElementById('ai-panel');
+  const overlay = document.getElementById('overlay');
+  panel.classList.toggle('open');
+  overlay.classList.toggle('show');
+}
+
+// Row calculation
+function calcRow(input) {
+  const row = input.closest('tr');
+  const inputs = row.querySelectorAll('input[type=number]');
+  if (inputs.length >= 2) {
+    const qty = parseFloat(inputs[0].value) || 0;
+    const rate = parseFloat(inputs[1].value) || 0;
+    const amt = qty * rate;
+    row.querySelector('.row-amt').textContent = amt.toLocaleString('en-IN');
+  }
+}
+
+// Add row
+function addRow() {
+  const tbody = document.getElementById('items-tbody');
+  const rowCount = tbody.rows.length + 1;
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td style="padding:9px 10px;color:var(--text-tertiary);font-size:12px">${rowCount}</td>
+    <td><input class="child-input" type="text" placeholder="Item code…" /></td>
+    <td><input class="child-input" type="text" placeholder="Description…" /></td>
+    <td><input class="child-input" type="number" value="1" style="text-align:right" oninput="calcRow(this)" /></td>
+    <td><input class="child-input" type="text" value="Nos" /></td>
+    <td><input class="child-input" type="number" value="0" style="text-align:right;font-family:'DM Mono',monospace" oninput="calcRow(this)" /></td>
+    <td style="font-family:'DM Mono',monospace;font-size:12.5px;padding:9px 10px;text-align:right;font-weight:500" class="row-amt">0</td>
+    <td><button class="btn-del-row" onclick="this.closest('tr').remove()">✕</button></td>
+  `;
+  tbody.appendChild(tr);
+}
+
+// Initial: show sales list
+showPage('sales-list');
+
+// Mobile drawer toggle
+function toggleMobileDrawer() {
+  const sidebar = document.querySelector('.sidebar');
+  const overlay = document.getElementById('mobile-drawer-overlay');
+  sidebar.classList.toggle('open');
+  overlay.classList.toggle('show');
+}
+
+// Mobile bottom nav
+function mbnNav(pageId) {
+  const map = {
+    'home': 'mbn-home',
+    'sales-list': 'mbn-sales',
+    'ai-employees': 'mbn-ai',
+  };
+  document.querySelectorAll('.mbn-item').forEach(i => i.classList.remove('active'));
+  if (map[pageId]) {
+    document.getElementById(map[pageId]).classList.add('active');
+  }
+  showPage(pageId);
+  // Show mobile filter chips on sales page
+  const salesChips = document.getElementById('sales-filter-chips');
+  if (salesChips) salesChips.style.display = pageId === 'sales-list' ? 'flex' : 'none';
+  // Update mobile page title
+  const titles = {
+    'home': 'Home',
+    'sales-list': 'Sales',
+    'form': 'Proforma Invoice',
+    'ai-employees': 'AI Employees',
+  };
+  const mpt = document.getElementById('mobile-page-title');
+  if (mpt && titles[pageId]) mpt.textContent = titles[pageId];
+}
+
+// Override showPage to also sync mobile title
+const _originalShowPage = showPage;
+function showPage(id) {
+  _originalShowPage(id);
+  const titles = {
+    'home': 'Home',
+    'sales-list': 'Sales',
+    'form': 'Proforma Invoice',
+    'ai-employees': 'AI Employees',
+  };
+  const mpt = document.getElementById('mobile-page-title');
+  if (mpt && titles[id]) mpt.textContent = titles[id];
+}
+
+// Mobile filter chips
+document.addEventListener('click', function(e) {
+  if (e.target.classList.contains('fchip-m')) {
+    const parent = e.target.closest('.filter-row-mobile');
+    parent.querySelectorAll('.fchip-m').forEach(c => { c.classList.remove('active'); c.classList.add('idle'); });
+    e.target.classList.add('active');
+    e.target.classList.remove('idle');
+  }
+});
+
+// On page nav via sidebar, also update mobile bottom nav
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', function() {
+    const pageId = this.getAttribute('onclick')?.match(/'([^']+)'/)?.[1];
+    if (pageId) {
+      const map = { 'home': 'mbn-home', 'sales-list': 'mbn-sales', 'ai-employees': 'mbn-ai' };
+      document.querySelectorAll('.mbn-item').forEach(i => i.classList.remove('active'));
+      if (map[pageId]) document.getElementById(map[pageId]).classList.add('active');
+      // Close drawer on nav
+      document.querySelector('.sidebar').classList.remove('open');
+      document.getElementById('mobile-drawer-overlay').classList.remove('show');
+    }
+  });
+});
+
+// Initial mobile page title
+mbnNav('sales-list');
+
+</script>
+
+<!-- ═══ MOBILE DRAWER OVERLAY ═══ -->
+<div class="mobile-drawer-overlay" id="mobile-drawer-overlay" onclick="toggleMobileDrawer()"></div>
+
+<!-- ═══ MOBILE FAB ═══ -->
+<button class="mobile-fab" onclick="showPage('form')" aria-label="New document">+</button>
+
+<!-- ═══ MOBILE BOTTOM NAV ═══ -->
+<nav class="mobile-bottom-nav">
+  <div class="mbn-inner">
+    <button class="mbn-item active" id="mbn-home" onclick="mbnNav('home')">
+      <div class="mbn-active-bar"></div>
+      <span class="mbn-item-icon">⊞</span>
+      <span>Home</span>
+    </button>
+    <button class="mbn-item" id="mbn-sales" onclick="mbnNav('sales-list')">
+      <div class="mbn-active-bar"></div>
+      <span class="mbn-item-icon">📋</span>
+      <span>Sales</span>
+    </button>
+    <button class="mbn-item" id="mbn-ai" onclick="mbnNav('ai-employees')">
+      <div class="mbn-active-bar"></div>
+      <span class="mbn-item-icon">✦</span>
+      <span>AI</span>
+      <div class="mbn-badge">3</div>
+    </button>
+    <button class="mbn-item" id="mbn-ai-chat" onclick="toggleAI()">
+      <div class="mbn-active-bar"></div>
+      <span class="mbn-item-icon">💬</span>
+      <span>Ask AI</span>
+    </button>
+  </div>
+</nav>
+
+</body>
+</html>

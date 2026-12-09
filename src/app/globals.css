@@ -1,0 +1,174 @@
+@import "tailwindcss";
+
+:root {
+  /* FlowOS ERP tokens (light) */
+  --bg: #f5f4f0;
+  --surface: #ffffff;
+  --surface-2: #f0efe9;
+  --surface-3: #e8e6de;
+  --border: #ddd9ce;
+  --border-strong: #c8c3b4;
+  --text-primary: #1a1814;
+  --text-secondary: #6b6555;
+  --text-tertiary: #9c9484;
+  --accent: #2d5be3;
+  --accent-light: #eef2ff;
+  --accent-hover: #1e46c7;
+  --success: #1a7a4a;
+  --success-bg: #edfaf3;
+  --warning: #b45309;
+  --warning-bg: #fef3c7;
+  --danger: #c0392b;
+  --danger-bg: #fef2f0;
+  --ai: #6c3fd4;
+  --ai-light: #f3eeff;
+  --radius: 10px;
+  --radius-md: 8px;
+  --radius-sm: 6px;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.04);
+}
+
+@theme inline {
+  --color-background: var(--bg);
+  --color-foreground: var(--text-primary);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* FlowOS tokens (dark) — tuned for our existing dark mode usage */
+    --bg: #0b0b0c;
+    --surface: #111113;
+    --surface-2: #19191c;
+    --surface-3: #212126;
+    --border: #2a2a31;
+    --border-strong: #3a3a45;
+    --text-primary: #f2f2f4;
+    --text-secondary: #b8b8c2;
+    --text-tertiary: #8b8b98;
+    --accent: #5b7cff;
+    --accent-light: rgba(91, 124, 255, 0.14);
+    --accent-hover: #3f63ff;
+    --success: #38c172;
+    --success-bg: rgba(56, 193, 114, 0.14);
+    --warning: #f59e0b;
+    --warning-bg: rgba(245, 158, 11, 0.16);
+    --danger: #ff6b5a;
+    --danger-bg: rgba(255, 107, 90, 0.14);
+    --ai: #b69cff;
+    --ai-light: rgba(182, 156, 255, 0.14);
+  }
+}
+
+body {
+  background: var(--bg);
+  color: var(--text-primary);
+  font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial,
+    "Apple Color Emoji", "Segoe UI Emoji";
+}
+
+@layer components {
+  .fo-card {
+    @apply border;
+    border-color: var(--border);
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  .fo-card-header {
+    @apply flex items-center justify-between;
+    padding: 16px 18px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .fo-card-body {
+    padding: 16px 18px;
+  }
+
+  .fo-input {
+    @apply w-full outline-none;
+    background: var(--surface-2);
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+    font-size: 13px;
+    color: var(--text-primary);
+  }
+  .fo-input:focus {
+    border-color: var(--accent);
+    background: var(--surface);
+  }
+
+  .fo-btn {
+    @apply inline-flex items-center justify-center;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-secondary);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    font-size: 12.5px;
+    font-weight: 500;
+    transition: all 0.12s;
+  }
+  .fo-btn:hover {
+    border-color: var(--border-strong);
+    color: var(--text-primary);
+    background: var(--surface-2);
+  }
+
+  .fo-btn-primary {
+    border-color: transparent;
+    background: var(--accent);
+    color: white;
+  }
+  .fo-btn-primary:hover {
+    background: var(--accent-hover);
+  }
+
+  /* Defined to match the existing effective base button look so the many
+     `fo-btn fo-btn-secondary` usages keep rendering identically. */
+  .fo-btn-secondary {
+    border-color: var(--border);
+    background: var(--surface);
+    color: var(--text-secondary);
+  }
+  .fo-btn-secondary:hover {
+    border-color: var(--border-strong);
+    color: var(--text-primary);
+    background: var(--surface-2);
+  }
+
+  .fo-btn-danger {
+    border-color: transparent;
+    background: var(--danger);
+    color: white;
+  }
+  .fo-btn-danger:hover {
+    filter: brightness(0.95);
+  }
+
+  @keyframes fo-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .fo-btn--loading {
+    gap: 6px;
+  }
+
+  .fo-btn-spinner {
+    display: inline-block;
+    width: 0.875rem;
+    height: 0.875rem;
+    flex-shrink: 0;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: fo-spin 0.6s linear infinite;
+    opacity: 0.85;
+  }
+}
