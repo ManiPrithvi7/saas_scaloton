@@ -1,5 +1,5 @@
-  File "<stdin>", line 682, in <module>
-  File "<stdin>", line 551, in main
+  File "<stdin>", line 747, in <module>
+  File "<stdin>", line 616, in main
   File "/home/frappe/frappe-bench/apps/erpnext/erpnext/accounts/general_ledger.py", line 887, in validate_against_pcv
     last_pcv_date = frappe.db.get_value(
   File "/home/frappe/frappe-bench/apps/frappe/frappe/database/database.py", line 584, in get_value

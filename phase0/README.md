@@ -4,7 +4,7 @@ This directory is the **evidence package** for the decision to run ERPNext on
 PostgreSQL 16 and for the client-owned GST integration. It gates all Phase 1+
 DocType/UI work.
 
-> **Status: E-03 … E-07 are PASS on the patched, digest-pinned image.**
+> **Status: E-03 … E-07 and E-09 are PASS on the patched, digest-pinned image.**
 > The PostgreSQL `GROUP BY` blocker that stopped the 16.9.1 baseline is **not**
 > fixed by any released v16 tag. It was cleared by a narrowly scoped,
 > SQL-portability-only patch applied at image build time, under an explicit
@@ -13,9 +13,9 @@ DocType/UI work.
 > base digest, with the patch as the only variable, FAILs without the patch
 > and PASSes with it.
 >
-> **E-08 (accountant sign-off) and E-09 (rollback drill) are still open.** They
-> need a human, not a probe. Do not start `reserve_governance` DocTypes,
-> routing code, or GST UI work until every gate below is PASS.
+> **E-08 (accountant sign-off) is the only gate still open.** It needs a
+> human, not a probe. Do not start `reserve_governance` DocTypes, routing
+> code, or GST UI work until every gate below is PASS.
 
 ## Locked inputs
 
@@ -57,8 +57,8 @@ actually in effect.
 
 | Arm | Image | Digest | Patch detected | E-03 |
 |---|---|---|---|---|
-| Baseline (never deployed) | `flowos/erpnext:16.63.0-ic` | `sha256:9a5398c4aa4b30b1ac7face992b7470523a68076d0f2ff6d95450fbecde77974` | `all_applied: false` | **FAIL** |
-| Production | `flowos/erpnext:16.63.0-ic-pg1` | `sha256:65f17956b2207ccca319d806021ca449f1430a8b9c7a74e39989b4d86b103705` | `all_applied: true` | **PASS** |
+| Baseline (never deployed) | `flowos/erpnext:16.63.0-ic` | `sha256:c0d4e4bc94f825c4100578b94097eca4e56cad41d34f70f7de56648e702be86f` | `all_applied: false` | **FAIL** |
+| Production | `flowos/erpnext:16.63.0-ic-pg1` | `sha256:6fa7c259679398e8672afeda01ce9032d0b4103bc0df76316bc34cf7471e359b` | `all_applied: true` | **PASS** |
 
 Swap arms with `ERPNEXT_IMAGE=... docker compose up -d backend`.
 
@@ -74,7 +74,7 @@ Swap arms with `ERPNEXT_IMAGE=... docker compose up -d backend`.
 | E-06 | GSTR-1 report query PASS | `results/e-06-gstr1.json` | **PASS** — the real `india_compliance` GSTR-1 books-data path runs to completion on PostgreSQL 16 |
 | E-07 | Worker / scheduler / cron observations | `results/e-07-workers.json`, `results/e-07-workers.md` | **PASS** — 60 s effective tick, 5 cron firings at 60 s intervals, all three queues consumed |
 | E-08 | Accountant sign-off: same-SKU processing cost + job-work ITC-04 | `results/e-08-accountant-signoff.md` | **PENDING** — needs a human accountant; no probe can produce it |
-| E-09 | Rollback drill timing (< 15 min) | `results/e-09-rollback.md` | **PENDING** — needs a live drill with a stopwatch |
+| E-09 | Rollback drill timing (< 15 min) | `results/e-09-rollback.md`, `results/e-09-rollback.json` | **PASS** — image rollback 39 s + backup/restore/verify 5 s = **53 s** against a 900 s budget; the restored database is booted with Frappe, not just counted |
 
 Each evidence file must name the exact image tag, image digest, Postgres
 version, site name, command, and stdout.
@@ -97,12 +97,17 @@ All three layers of the defect are byte-identical in 16.9.1, 16.21.1,
 **without a merged fix**; the patch exists only on a contributor's fork, and
 `develop` is as unfixed as every release.
 
-Re-measuring at runtime found **five** distinct PostgreSQL-invalid constructs,
+Re-measuring at runtime found **six classes** of PostgreSQL-invalid construct,
 not the two the plan named — A and B in Frappe/ERPNext, C and D in
-`payment_entry.py`, and **E inside the client-owned `india_compliance` app**
+`payment_entry.py`, **E inside the client-owned `india_compliance` app**
 (the GSTR-1 11A/11B and document-issued queries select columns absent from
-their `GROUP BY`). The full inventory, mechanism analysis and the exact-match
-patch are in
+their `GROUP BY`), and **F** across ERPNext core and `india_compliance`
+(`get_all(..., fields=[...], group_by=...)` selecting non-grouped columns),
+found by a static scan of every call site rather than by running a report.
+Class F includes a **migration-time** blocker that `bench migrate` would have
+*skipped* rather than failed on, and one site that sits directly on the
+reserve-expiry path (`Stock Entry.cancel()`). The full inventory, mechanism
+analysis and the exact-match patch are in
 [`results/e-03c-postgres-inventory.md`](results/e-03c-postgres-inventory.md).
 
 ### E-04 — the GST fixture must be a *real* GST fixture, not a plausible one
@@ -155,6 +160,31 @@ The GSTR-1 output is produced by the `GST Return Log` doctype, which drives
 `GSTR1BooksData.prepare_mapped_data()` — and both run to completion on
 PostgreSQL 16, returning the expected categories (`B2B Regular`,
 `Document Issued`, `HSN Summary - B2B`).
+
+### E-09 — the rollback drill, and what it does *not* yet cover
+
+The drill has two independent legs and both must finish inside 15 minutes:
+redeploy the stack on the pinned known-good image (39 s), and dump, restore
+and verify the database (5 s). **Total: 53 s.**
+
+The restore leg restores into a **scratch** database and then boots Frappe
+against it — a backup that was never restored is not a backup, and a restored
+database that was never booted is not a working site. The live database is
+never touched.
+
+Two harness defects surfaced while running it, both of which would have made
+a *correct* restore look like a *failed* one: the scratch site directory
+needed the `logs/` skeleton Frappe opens on connect, and `pg_restore
+--no-owner` had left `postgres` — not the site's database role — owning the
+restored tables, so the restored site was denied access to its own data. Both
+are documented in
+[`results/e-09-rollback.md`](results/e-09-rollback.md).
+
+The drill proves the *mechanism*. It does not yet prove the *process*: the
+production runbook still has to decide which database the live site is
+restored into and how the switchover is made, how the write quiesce is
+performed on a live site, and how a destructive restore-over-the-live-database
+is exercised. Those are listed as open items in the evidence file.
 
 ## Running the stack
 
@@ -247,8 +277,12 @@ Save the JSON output verbatim under `results/`. E-04, E-05 and E-06 come from
 - **E-05:** A Stock Entry above ₹50,000 can follow the e-Way Bill path without
   rolling back inventory custody; GST calls stay decoupled from the stock commit.
 - **E-06:** The GSTR-1 books-data queries run on PostgreSQL without SQL errors.
+- **E-07:** The scheduler ticks at 60 s, the 1-minute cron fires on a ~60 s
+  cadence, and every queue the job types route to has a live consumer.
 - **E-08:** Accountant approval of same-SKU processing cost treatment (expense
   vs. capitalization) and job-work `Stock Entry` e-Way Bill / `ITC-04` treatment.
+- **E-09:** The stack can be put back on a known-good image and its database
+  can be dumped, restored and read back **inside 15 minutes**.
 
 ## Non-goals
 

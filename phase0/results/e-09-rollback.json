@@ -1,0 +1,81 @@
+{
+ "probe": "e-09_rollback_drill",
+ "status": "PASS",
+ "measured_utc": "2026-12-10T12:21:31Z",
+ "finished_utc": "2026-12-10T12:22:24Z",
+ "budget_seconds": 900,
+ "total_seconds": 53,
+ "provenance": {
+  "image": "flowos/erpnext:16.63.0-ic-pg1",
+  "image_digest": "sha256:6fa7c259679398e8672afeda01ce9032d0b4103bc0df76316bc34cf7471e359b",
+  "base_image": "frappe/erpnext:v16.63.0@sha256:95a1e2d942905bfa87929cbec7559e50e76a99a8ad5b771e92f1dbd4c499c481",
+  "site": "frontend",
+  "site_db": "_877df444413cd4d4",
+  "site_db_user": "_877df444413cd4d4",
+  "frappe": "16.65.0",
+  "erpnext": "16.63.0",
+  "india_compliance": "16.12.0",
+  "database": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1)"
+ },
+ "leg_a_image_rollback": {
+  "result": "PASS",
+  "duration_seconds": 39,
+  "steps": [
+   {"step": "quiesce_writers", "at_seconds": 10, "detail": "scheduler + worker-short + worker-default + worker-long stopped"},
+   {"step": "writers_stopped", "at_seconds": 20},
+   {"step": "redeploy_known_good_image", "at_seconds": 20, "detail": "docker compose --profile workers up -d --no-build --force-recreate"},
+   {"step": "containers_recreated", "at_seconds": 35},
+   {"step": "site_answers_api", "at_seconds": 39, "http_status": 200, "detail": "GET /api/method/ping with X-Frappe-Site-Name: frontend"}
+  ]
+ },
+ "leg_b_backup_restore": {
+  "result": "PASS",
+  "duration_seconds": 5,
+  "started_at_seconds": 39,
+  "dump": {
+   "tool": "pg_dump -U postgres -Fc",
+   "bytes": 3400549,
+   "sha256": "421cb1aae40b1d5e9e2884e8703d735cded15ab8ecd7f17791eaf0f0d9e69724",
+   "completed_at_seconds": 40
+  },
+  "scratch_database": "_877df444413cd4d4_e09restore",
+  "scratch_database_owner": "_877df444413cd4d4",
+  "restore": {
+   "tool": "pg_restore --role=_877df444413cd4d4 --no-owner --no-privileges",
+   "started_at_seconds": 40,
+   "completed_at_seconds": 42,
+   "tables_owned_by_site_role": 819
+  },
+  "row_count_comparison": [
+   {"table": "tabGL Entry", "live": 102, "restored": 102, "verdict": "MATCH"},
+   {"table": "tabStock Ledger Entry", "live": 51, "restored": 51, "verdict": "MATCH"},
+   {"table": "tabSales Invoice", "live": 10, "restored": 10, "verdict": "MATCH"},
+   {"table": "tabItem", "live": 2, "restored": 2, "verdict": "MATCH"},
+   {"table": "tabCompany", "live": 2, "restored": 2, "verdict": "MATCH"},
+   {"table": "tabAccount", "live": 233, "restored": 233, "verdict": "MATCH"}
+  ],
+  "frappe_boot_against_restored_db": {
+   "result": "PASS",
+   "site": "e09-restore.localhost",
+   "frappe": "16.65.0",
+   "apps": ["frappe", "erpnext", "india_compliance"],
+   "db_name": "_877df444413cd4d4_e09restore",
+   "company": "GL Probe Co",
+   "gl_rows": 102,
+   "sle_rows": 51,
+   "items": 2,
+   "accounts": 233
+  },
+  "live_database_untouched": true
+ },
+ "restored_stack": {
+  "result": "PASS",
+  "writers_restarted_at_seconds": 53
+ },
+ "failures": [],
+ "notes": [
+  "The live site database is never touched: the restore targets a scratch database, and the scratch site directory is removed afterwards.",
+  "Two harness defects were found and fixed while running this drill, both in the drill script and neither in the restore: the scratch site directory needed the logs/ skeleton Frappe's logger opens on connect, and pg_restore needed --role so the site's database role owns the restored tables instead of postgres.",
+  "The backup leg is timed from the same stopwatch as the image leg, so the 53 s total covers quiesce + image redeploy + dump + restore + verification."
+ ]
+}

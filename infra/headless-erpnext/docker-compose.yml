@@ -113,6 +113,14 @@ services:
 
   # One-shot: initialize the shared sites volume and common_site_config.json.
   # Nothing tenant-specific lives here; bootstrap-site.sh creates the site.
+  #
+  # `-gp` (parse as a Python object) matters for `scheduler_interval`: Frappe
+  # uses it as `scheduler_interval // 60`, so a JSON *string* "240" raises
+  # TypeError inside the scheduler tick. The scheduler swallows that exception
+  # into its own debug log, so the symptom is "the cron never fires and
+  # nothing is logged" - not an obvious failure. `scheduler_tick_interval` is
+  # read through cint() and would tolerate a string, but both are written as
+  # integers here so the config has one shape.
   configurator:
     <<: *frappe_image
     restart: "no"
@@ -128,6 +136,7 @@ services:
         bench set-config -gp socketio_port 9000;
         bench set-config -gp developer_mode 1;
         bench set-config -g scheduler_tick_interval 60;
+        bench set-config -gp scheduler_interval 240;
     mem_limit: 384m
     cpus: "0.5"
 

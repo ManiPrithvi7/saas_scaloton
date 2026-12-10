@@ -106,3 +106,27 @@ RUN if [ "${APPLY_POSTGRES_PATCHES}" = "1" ]; then \
     else \
       echo "APPLY_POSTGRES_PATCHES=0 - building the UNPATCHED baseline image"; \
     fi
+
+# ---------------------------------------------------------------------------
+# RACE-SAFE ENTRYPOINT
+# ---------------------------------------------------------------------------
+# The upstream `frappe/erpnext` entrypoint does:
+#     rm -rf "$ASSETS_PATH"; ln -s "$BAKED_PATH" "$ASSETS_PATH"
+# which is unsafe when several containers share the `sites` volume and start at
+# the same time - which is exactly what `docker compose up -d` does here
+# (backend + scheduler + 3 workers all run it against one shared volume).
+# `ln -s` treats an existing symlink-to-directory as a directory and writes
+# LINK/basename(TARGET) instead of replacing the link, so concurrent starts
+# either fail ("File exists", and `set -e` kills the container) or leave a
+# self-referential symlink that turns the NEXT concurrent start into that
+# failure. Measured: worker_default died on start and the `default` queue
+# silently stopped draining, stalling the reserve expiry SLA.
+#
+# The replacement builds the link under a private temporary name and moves it
+# into place with rename(2), which replaces an existing symlink atomically and
+# never dereferences it.
+#
+# This is applied to BOTH A/B arms unconditionally: it is a deployment-harness
+# fix, not the portability patch under test, so it must not be the only
+# difference between the two arms.
+COPY --chown=frappe:frappe --chmod=0755 entrypoint.sh /usr/local/bin/entrypoint.sh

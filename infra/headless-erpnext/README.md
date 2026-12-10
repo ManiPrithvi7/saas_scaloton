@@ -41,12 +41,13 @@ frappe/erpnext:v16.63.0@sha256:95a1e2d942905bfa87929cbec7559e50e76a99a8ad5b771e9
 
 ERPNext 16.63.0 + Frappe 16.65.0.
 
-ERPNext v16 targets MariaDB and contains five constructs that are invalid on
-PostgreSQL 16. They are fixed by a **SQL-portability-only, exact-match patch**
-applied at image build time by
-[`patches/postgres-portability/apply_patches.py`](./patches/postgres-portability/apply_patches.py).
-The patch fails the build if the upstream source does not match, so an
-unpatched image cannot ship by accident. The waiver is recorded in
+ERPNext v16 targets MariaDB and contains six classes of constructs that are
+invalid on PostgreSQL 16. They are fixed by a **SQL-portability-only,
+exact-match patch** applied at image build time by
+[`patches/postgres-portability/apply_patches.py`](./patches/postgres-portability/apply_patches.py)
+— 23 replacements across 13 files in three apps. The patch fails the build if
+the upstream source does not match, so an unpatched image cannot ship by
+accident. The waiver is recorded in
 [`docs/ADR-0002-postgres-portability-patch.md`](../../docs/ADR-0002-postgres-portability-patch.md),
 and the measurements are in `phase0/results/`.
 
@@ -64,6 +65,38 @@ cd infra/headless-erpnext
 ERPNEXT_IMAGE=flowos/erpnext:16.63.0-ic     docker compose up -d backend   # unpatched
 ERPNEXT_IMAGE=flowos/erpnext:16.63.0-ic-pg1 docker compose up -d backend   # patched
 ```
+
+## Race-safe entrypoint
+
+[`entrypoint.sh`](./entrypoint.sh) replaces the upstream `frappe/erpnext`
+entrypoint, which is **not safe** when several containers share the `sites`
+volume and start at the same time — which is exactly what `docker compose up -d`
+does here (backend + scheduler + 3 workers all run it against one shared
+volume).
+
+The upstream entrypoint does `rm -rf "$ASSETS_PATH"; ln -s "$BAKED_PATH"
+"$ASSETS_PATH"`. `ln -s` treats an existing symlink-to-directory as a
+directory, so a concurrent start writes `sites/assets/assets` **inside** the
+baked assets tree instead of replacing the link. The second container then
+dies with
+
+```
+ln: failed to create symbolic link '.../sites/assets/assets': File exists
+```
+
+and, because the entrypoint runs under `set -e`, it exits 1 and never starts.
+The symptom is silent and load-bearing: the `default` queue stops being
+consumed, so the reserve expiry SLA stalls rather than failing loudly.
+
+The replacement builds the link under a private temporary name and moves it
+into place with `rename(2)`, which replaces an existing symlink atomically and
+never dereferences it. Measured with a 12-way concurrent-start test: the
+upstream logic fails 10 of 12 and leaves a self-referential symlink behind;
+the replacement succeeds 12 of 12 and leaves nothing behind.
+
+It is installed into **both** A/B arms unconditionally — it is a
+deployment-harness fix, not the portability patch under test, so it must not be
+the only difference between the two arms.
 
 ## Quick start
 

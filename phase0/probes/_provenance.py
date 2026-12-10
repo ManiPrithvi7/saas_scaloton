@@ -64,6 +64,29 @@ def provenance():
 	gstr3b_outward_py = (
 		f"{BENCH}/apps/india_compliance/india_compliance/gst_india/utils/gstr3b/gstr3b_outward_data.py"
 	)
+	# Blocker F: `get_all(..., fields=[...], group_by=...)` where the SELECT
+	# list contains columns that are neither grouped nor aggregated.
+	stock_ledger_py = f"{BENCH}/apps/erpnext/erpnext/stock/stock_ledger.py"
+	journal_entry_py = (
+		f"{BENCH}/apps/erpnext/erpnext/accounts/doctype/journal_entry/journal_entry.py"
+	)
+	rfq_py = (
+		f"{BENCH}/apps/erpnext/erpnext/buying/doctype/request_for_quotation/"
+		"request_for_quotation.py"
+	)
+	queries_py = f"{BENCH}/apps/erpnext/erpnext/controllers/queries.py"
+	stock_value_report_py = (
+		f"{BENCH}/apps/erpnext/erpnext/stock/report/stock_and_account_value_comparison/"
+		"stock_and_account_value_comparison.py"
+	)
+	ic_subcontracting_py = (
+		f"{BENCH}/apps/india_compliance/india_compliance/gst_india/overrides/"
+		"subcontracting_transaction.py"
+	)
+	v12_repost_py = (
+		f"{BENCH}/apps/erpnext/erpnext/patches/v12_0/"
+		"repost_stock_ledger_entries_for_target_warehouse.py"
+	)
 
 	query_src = _read(query_py)
 	utils_src = _read(utils_py)
@@ -71,6 +94,13 @@ def provenance():
 	gstr1_src = _read(gstr1_data_py)
 	gstr1_books_src = _read(gstr1_books_map_py)
 	gstr3b_outward_src = _read(gstr3b_outward_py)
+	stock_ledger_src = _read(stock_ledger_py)
+	journal_entry_src = _read(journal_entry_py)
+	rfq_src = _read(rfq_py)
+	queries_src = _read(queries_py)
+	stock_value_report_src = _read(stock_value_report_py)
+	ic_subcontracting_src = _read(ic_subcontracting_py)
+	v12_repost_src = _read(v12_repost_py)
 
 	patch_state = {
 		"A_frappe_query_aggregate_guard": "has_aggregate" in query_src,
@@ -105,6 +135,41 @@ def provenance():
 		),
 		"E6_gstr1_document_issued_join_group_by": (
 			".groupby(self.sales_invoice_item.gst_treatment)" in gstr1_src
+		),
+		# Blocker F - selected columns that are neither grouped nor aggregated.
+		# Each key is a distinct SELECT+GROUP BY pair, so the detection strings
+		# are matched on the group_by clause together with enough of the
+		# neighbouring SELECT to be unambiguous.
+		"F1_stock_ledger_repost_group_by": (
+			'group_by="item_code, warehouse, posting_date, posting_time, creation, posting_datetime"'
+			in stock_ledger_src
+		),
+		"F2_journal_entry_group_by": (
+			'group_by="name, posting_date, remark"' in journal_entry_src
+		),
+		"F3_request_for_quotation_group_by": (
+			'group_by="name, transaction_date, company"' in rfq_src
+		),
+		"F4_blanket_order_group_by": (
+			'group_by="name, blanket_order_type, to_date"' in queries_src
+		),
+		"F5_stock_value_report_sle_group_by": (
+			'group_by="voucher_type, voucher_no, posting_date, posting_time"'
+			in stock_value_report_src
+		),
+		"F6_stock_value_report_gl_group_by": (
+			'group_by="voucher_type, voucher_no, posting_date"' in stock_value_report_src
+		),
+		"F7_ic_subcontracting_receipt_group_by": (
+			'fields=["name", "posting_date"],\n'
+			"        # PostgreSQL: group by every selected column (posting_date is"
+			in ic_subcontracting_src
+		),
+		"F8_ic_subcontracting_stock_entry_group_by": (
+			'group_by="name, posting_date, subcontracting_order"' in ic_subcontracting_src
+		),
+		"F9_v12_repost_patch_dropped_is_default": (
+			'fields=[{"COUNT": "*", "as": "p_count"}, "user"],' in v12_repost_src
 		),
 	}
 	patch_state["all_applied"] = all(patch_state.values())

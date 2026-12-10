@@ -1,29 +1,29 @@
 {
   "checks": {
     "after_injected_failure": {
-      "gl_rows": 12,
-      "sle_rows": 8,
-      "stock_entries": 6
+      "gl_rows": 20,
+      "sle_rows": 14,
+      "stock_entries": 10
     },
     "after_success": {
-      "gl_rows": 14,
-      "sle_rows": 10,
-      "stock_entries": 7
+      "gl_rows": 22,
+      "sle_rows": 16,
+      "stock_entries": 11
     },
     "balances": [
       {
-        "qty": 15.0,
+        "qty": 25.0,
         "warehouse": "GLP Target - GLP"
       },
       {
-        "qty": 25.0,
+        "qty": 35.0,
         "warehouse": "GLP Source - GLP"
       }
     ],
     "baseline_after_seed": {
-      "gl_rows": 12,
-      "sle_rows": 8,
-      "stock_entries": 6
+      "gl_rows": 20,
+      "sle_rows": 14,
+      "stock_entries": 10
     },
     "gl_detail": [
       {
@@ -123,6 +123,62 @@
         "debit": 500.0,
         "party": null,
         "voucher_no": "MAT-STE-00028"
+      },
+      {
+        "account": "GLP Source Stock - GLP",
+        "credit": 0.0,
+        "debit": 1000.0,
+        "party": null,
+        "voucher_no": "MAT-STE-00029"
+      },
+      {
+        "account": "Stock Adjustment - GLP",
+        "credit": 1000.0,
+        "debit": 0.0,
+        "party": null,
+        "voucher_no": "MAT-STE-00029"
+      },
+      {
+        "account": "GLP Source Stock - GLP",
+        "credit": 500.0,
+        "debit": 0.0,
+        "party": null,
+        "voucher_no": "MAT-STE-00030"
+      },
+      {
+        "account": "GLP Target Stock - GLP",
+        "credit": 0.0,
+        "debit": 500.0,
+        "party": null,
+        "voucher_no": "MAT-STE-00030"
+      },
+      {
+        "account": "GLP Source Stock - GLP",
+        "credit": 0.0,
+        "debit": 1000.0,
+        "party": null,
+        "voucher_no": "MAT-STE-00033"
+      },
+      {
+        "account": "Stock Adjustment - GLP",
+        "credit": 1000.0,
+        "debit": 0.0,
+        "party": null,
+        "voucher_no": "MAT-STE-00033"
+      },
+      {
+        "account": "GLP Source Stock - GLP",
+        "credit": 500.0,
+        "debit": 0.0,
+        "party": null,
+        "voucher_no": "MAT-STE-00034"
+      },
+      {
+        "account": "GLP Target Stock - GLP",
+        "credit": 0.0,
+        "debit": 500.0,
+        "party": null,
+        "voucher_no": "MAT-STE-00034"
       }
     ],
     "injected_failure_raised": "probe1 injected post-submit failure",
@@ -196,9 +252,51 @@
         "voucher_no": "MAT-STE-00028",
         "voucher_type": "Stock Entry",
         "warehouse": "GLP Target - GLP"
+      },
+      {
+        "actual_qty": 10.0,
+        "is_cancelled": 0,
+        "voucher_no": "MAT-STE-00029",
+        "voucher_type": "Stock Entry",
+        "warehouse": "GLP Source - GLP"
+      },
+      {
+        "actual_qty": -5.0,
+        "is_cancelled": 0,
+        "voucher_no": "MAT-STE-00030",
+        "voucher_type": "Stock Entry",
+        "warehouse": "GLP Source - GLP"
+      },
+      {
+        "actual_qty": 5.0,
+        "is_cancelled": 0,
+        "voucher_no": "MAT-STE-00030",
+        "voucher_type": "Stock Entry",
+        "warehouse": "GLP Target - GLP"
+      },
+      {
+        "actual_qty": 10.0,
+        "is_cancelled": 0,
+        "voucher_no": "MAT-STE-00033",
+        "voucher_type": "Stock Entry",
+        "warehouse": "GLP Source - GLP"
+      },
+      {
+        "actual_qty": -5.0,
+        "is_cancelled": 0,
+        "voucher_no": "MAT-STE-00034",
+        "voucher_type": "Stock Entry",
+        "warehouse": "GLP Source - GLP"
+      },
+      {
+        "actual_qty": 5.0,
+        "is_cancelled": 0,
+        "voucher_no": "MAT-STE-00034",
+        "voucher_type": "Stock Entry",
+        "warehouse": "GLP Target - GLP"
       }
     ],
-    "success_entry": "MAT-STE-00028",
+    "success_entry": "MAT-STE-00034",
     "validate_against_pcv": "PASS"
   },
   "company": "GL Probe Co",
@@ -213,7 +311,7 @@
     "db_type": "postgres",
     "erpnext_version": "16.63.0",
     "frappe_version": "16.65.0",
-    "image_digest": "sha256:65f17956b2207ccca319d806021ca449f1430a8b9c7a74e39989b4d86b103705",
+    "image_digest": "sha256:6fa7c259679398e8672afeda01ce9032d0b4103bc0df76316bc34cf7471e359b",
     "image_tag": "flowos/erpnext:16.63.0-ic-pg1",
     "india_compliance_version": "16.12.0",
     "postgres_portability_patch": {
@@ -228,13 +326,22 @@
       "E4_gstr3b_outward_group_by": true,
       "E5_gstr1_document_issued_group_by": true,
       "E6_gstr1_document_issued_join_group_by": true,
+      "F1_stock_ledger_repost_group_by": true,
+      "F2_journal_entry_group_by": true,
+      "F3_request_for_quotation_group_by": true,
+      "F4_blanket_order_group_by": true,
+      "F5_stock_value_report_sle_group_by": true,
+      "F6_stock_value_report_gl_group_by": true,
+      "F7_ic_subcontracting_receipt_group_by": true,
+      "F8_ic_subcontracting_stock_entry_group_by": true,
+      "F9_v12_repost_patch_dropped_is_default": true,
       "all_applied": true
     },
     "postgres_version": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
     "python": "3.14.11",
     "site": "frontend"
   },
-  "seed_entry": "MAT-STE-00027",
+  "seed_entry": "MAT-STE-00033",
   "site": "frontend",
   "status": "PASS"
 }

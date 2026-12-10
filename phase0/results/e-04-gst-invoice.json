@@ -15,7 +15,7 @@
           "taxable_value": 10000.0
         }
       ],
-      "name": "SINV-26-00008",
+      "name": "SINV-26-00010",
       "place_of_supply": "29-Karnataka",
       "taxes": [
         {
@@ -35,15 +35,15 @@
       "reason": "no_client_credentials"
     },
     "E-05_sle_committed": {
-      "after": 29,
-      "before": 29,
+      "after": 35,
+      "before": 35,
       "entry_still_submitted": true
     },
     "E-05_stock_entry": {
       "above_threshold": true,
       "amount": 60000.0,
       "docstatus": 1,
-      "name": "MAT-STE-00026"
+      "name": "MAT-STE-00036"
     },
     "E-06_gstr1": {
       "b2b_rows": 0,
@@ -61,7 +61,7 @@
         "to_date": "2026-12-10",
         "year": 2026
       },
-      "invoice_rows": 5,
+      "invoice_rows": 7,
       "ran": true
     },
     "sandbox_mode": 1
@@ -84,7 +84,7 @@
     "db_type": "postgres",
     "erpnext_version": "16.63.0",
     "frappe_version": "16.65.0",
-    "image_digest": "sha256:65f17956b2207ccca319d806021ca449f1430a8b9c7a74e39989b4d86b103705",
+    "image_digest": "sha256:6fa7c259679398e8672afeda01ce9032d0b4103bc0df76316bc34cf7471e359b",
     "image_tag": "flowos/erpnext:16.63.0-ic-pg1",
     "india_compliance_version": "16.12.0",
     "postgres_portability_patch": {
@@ -99,6 +99,15 @@
       "E4_gstr3b_outward_group_by": true,
       "E5_gstr1_document_issued_group_by": true,
       "E6_gstr1_document_issued_join_group_by": true,
+      "F1_stock_ledger_repost_group_by": true,
+      "F2_journal_entry_group_by": true,
+      "F3_request_for_quotation_group_by": true,
+      "F4_blanket_order_group_by": true,
+      "F5_stock_value_report_sle_group_by": true,
+      "F6_stock_value_report_gl_group_by": true,
+      "F7_ic_subcontracting_receipt_group_by": true,
+      "F8_ic_subcontracting_stock_entry_group_by": true,
+      "F9_v12_repost_patch_dropped_is_default": true,
       "all_applied": true
     },
     "postgres_version": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",

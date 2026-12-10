@@ -11,7 +11,7 @@
     "db_type": "postgres",
     "erpnext_version": "16.63.0",
     "frappe_version": "16.65.0",
-    "image_digest": "sha256:9a5398c4aa4b30b1ac7face992b7470523a68076d0f2ff6d95450fbecde77974",
+    "image_digest": "sha256:c0d4e4bc94f825c4100578b94097eca4e56cad41d34f70f7de56648e702be86f",
     "image_tag": "flowos/erpnext:16.63.0-ic",
     "india_compliance_version": "16.12.0",
     "postgres_portability_patch": {
@@ -26,6 +26,15 @@
       "E4_gstr3b_outward_group_by": false,
       "E5_gstr1_document_issued_group_by": false,
       "E6_gstr1_document_issued_join_group_by": false,
+      "F1_stock_ledger_repost_group_by": false,
+      "F2_journal_entry_group_by": false,
+      "F3_request_for_quotation_group_by": false,
+      "F4_blanket_order_group_by": false,
+      "F5_stock_value_report_sle_group_by": false,
+      "F6_stock_value_report_gl_group_by": false,
+      "F7_ic_subcontracting_receipt_group_by": false,
+      "F8_ic_subcontracting_stock_entry_group_by": false,
+      "F9_v12_repost_patch_dropped_is_default": false,
       "all_applied": false
     },
     "postgres_version": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
@@ -34,5 +43,5 @@
   },
   "site": "frontend",
   "status": "FAIL",
-  "traceback": "Traceback (most recent call last):\n  File \"<stdin>\", line 551, in main\n  File \"/home/frappe/frappe-bench/apps/erpnext/erpnext/accounts/general_ledger.py\", line 887, in validate_against_pcv\n    last_pcv_date = frappe.db.get_value(\n    \t\"Period Closing Voucher\", {\"docstatus\": 1, \"company\": company}, [{\"MAX\": \"period_end_date\"}]\n    )\n  File \"/home/frappe/frappe-bench/apps/frappe/frappe/database/database.py\", line 584, in get_value\n    result = self.get_values(\n    \tdoctype,\n    ...<13 lines>...\n    \twait=wait,\n    )\n  File \"/home/frappe/frappe-bench/apps/frappe/frappe/database/database.py\", line 698, in get_values\n    out = query.run(as_dict=as_dict, debug=debug, update=update, run=run, pluck=pluck)\n  File \"/home/frappe/frappe-bench/apps/frappe/frappe/query_builder/utils.py\", line 155, in execute_query\n    result = frappe.local.db.sql(query, params, *args, **kwargs)  # nosemgrep\n  File \"/home/frappe/frappe-bench/apps/frappe/frappe/database/postgres/database.py\", line 249, in sql\n    return super().sql(modify_query(query), modify_values(values), *args, **kwargs)\n           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/frappe/frappe-bench/apps/frappe/frappe/database/database.py\", line 290, in sql\n    self.execute_query(query, values)\n    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\n  File \"/home/frappe/frappe-bench/apps/frappe/frappe/database/database.py\", line 392, in execute_query\n    return self._cursor.execute(query, values)\n           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\npsycopg2.errors.GroupingError: column \"tabPeriod Closing Voucher.creation\" must appear in the GROUP BY clause or be used in an aggregate function\nLINE 1: ...status\"= '1' AND \"company\"='GL Probe Co' ORDER BY \"creation\"...\n                                                             ^\n\n"
+  "traceback": "Traceback (most recent call last):\n  File \"<stdin>\", line 616, in main\n  File \"/home/frappe/frappe-bench/apps/erpnext/erpnext/accounts/general_ledger.py\", line 887, in validate_against_pcv\n    last_pcv_date = frappe.db.get_value(\n    \t\"Period Closing Voucher\", {\"docstatus\": 1, \"company\": company}, [{\"MAX\": \"period_end_date\"}]\n    )\n  File \"/home/frappe/frappe-bench/apps/frappe/frappe/database/database.py\", line 584, in get_value\n    result = self.get_values(\n    \tdoctype,\n    ...<13 lines>...\n    \twait=wait,\n    )\n  File \"/home/frappe/frappe-bench/apps/frappe/frappe/database/database.py\", line 698, in get_values\n    out = query.run(as_dict=as_dict, debug=debug, update=update, run=run, pluck=pluck)\n  File \"/home/frappe/frappe-bench/apps/frappe/frappe/query_builder/utils.py\", line 155, in execute_query\n    result = frappe.local.db.sql(query, params, *args, **kwargs)  # nosemgrep\n  File \"/home/frappe/frappe-bench/apps/frappe/frappe/database/postgres/database.py\", line 249, in sql\n    return super().sql(modify_query(query), modify_values(values), *args, **kwargs)\n           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/frappe/frappe-bench/apps/frappe/frappe/database/database.py\", line 290, in sql\n    self.execute_query(query, values)\n    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\n  File \"/home/frappe/frappe-bench/apps/frappe/frappe/database/database.py\", line 392, in execute_query\n    return self._cursor.execute(query, values)\n           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\npsycopg2.errors.GroupingError: column \"tabPeriod Closing Voucher.creation\" must appear in the GROUP BY clause or be used in an aggregate function\nLINE 1: ...status\"= '1' AND \"company\"='GL Probe Co' ORDER BY \"creation\"...\n                                                             ^\n\n"
 }

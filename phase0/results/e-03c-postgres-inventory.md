@@ -7,9 +7,9 @@ This file supersedes the earlier "no released image can work" conclusion in
 [`e-03-gl-rollback.json.md`](e-03-gl-rollback.json.md). That conclusion was
 correct about *released images*, but it understated what a patch must contain.
 Re-measuring the failure at runtime — rather than by reading source — changed
-the picture in four ways:
+the picture in five ways:
 
-1. The blocker is **five distinct constructs**, not one, and only the first
+1. The blocker is **six classes of construct**, not one, and only the first
    was known.
 2. The upstream fix that the plan's premise relies on is **incomplete** and
    **branched from an older ERPNext**, so vendoring it as-is would not clear
@@ -19,6 +19,10 @@ the picture in four ways:
 4. A **fifth construct lives in the client-owned `india_compliance` app**, and
    was only found after A–D were patched and the GSTR-1 gate could finally be
    exercised.
+5. A **sixth class was found by a systematic static scan** rather than by
+   running a report — and one of its sites (F1) sits directly on the
+   reserve-governance critical path, while another (F9) is a **migration-time**
+   blocker that `bench migrate` would have *skipped* rather than failed on.
 
 The waiver that permits the patch is
 [`docs/ADR-0002-postgres-portability-patch.md`](../../docs/ADR-0002-postgres-portability-patch.md).
@@ -26,8 +30,8 @@ The waiver that permits the patch is
 | Component | Value |
 |---|---|
 | image under test | `flowos/erpnext:16.63.0-ic-pg1` (base `frappe/erpnext:v16.63.0@sha256:95a1e2d942905bfa87929cbec7559e50e76a99a8ad5b771e92f1dbd4c499c481`) |
-| image digest | `sha256:65f17956b2207ccca319d806021ca449f1430a8b9c7a74e39989b4d86b103705` |
-| A/B baseline | `flowos/erpnext:16.63.0-ic`, digest `sha256:9a5398c4aa4b30b1ac7face992b7470523a68076d0f2ff6d95450fbecde77974` (same base digest, patch not applied) |
+| image digest | `sha256:6fa7c259679398e8672afeda01ce9032d0b4103bc0df76316bc34cf7471e359b` |
+| A/B baseline | `flowos/erpnext:16.63.0-ic`, digest `sha256:c0d4e4bc94f825c4100578b94097eca4e56cad41d34f70f7de56648e702be86f` (same base digest, patch not applied) |
 | Frappe / ERPNext / india_compliance | 16.65.0 / 16.63.0 / 16.12.0 (`version-16`) |
 | database | PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) (container `db`) |
 | site | `frontend` (`db_type=postgres`) |
@@ -320,6 +324,120 @@ statements remain valid on MariaDB too.
 
 ---
 
+## Blocker F — `get_all(..., fields=[...], group_by=...)` selects non-grouped columns
+
+### The mechanism
+
+Frappe's ORM builds `SELECT <fields> ... GROUP BY <group_by>` without checking
+that the selected columns are grouped. MariaDB accepts the result (it does not
+enable `ONLY_FULL_GROUP_BY`) and takes an arbitrary row of each group to supply
+the ungrouped values. PostgreSQL rejects the statement:
+
+```
+GroupingError: column "tabStock Ledger Entry.posting_date" must appear in the
+GROUP BY clause or be used in an aggregate function
+```
+
+Blocker E is a special case of this — the GSTR-1 queries happen to be written
+with pypika, where the `SELECT` and the `GROUP BY` are built separately — but
+the ORM form is used all over ERPNext and `india_compliance`.
+
+### How it was found
+
+Blocker E was found by *running* a report. That only finds the sites the
+probes happen to reach. The reserve-governance build then hit a `GroupingError`
+on the **Stock Entry cancel** path, and that prompted a systematic scan
+instead of another one-off fix.
+
+The scanner (`phase0/scripts/scan_group_by.py` in the reserve harness) parses
+every `get_all`/`get_list` call in the three installed apps that passes **both**
+`fields` and `group_by`, and reports the selected columns that are neither
+grouped nor aggregated. It returned **11 candidates**. Nine were real and are
+patched as F1–F9:
+
+| # | Site | Reached by |
+|---|---|---|
+| F1 | `erpnext/stock/stock_ledger.py` — `get_items_to_be_repost()` | **`Stock Entry.cancel()`** → `repost_future_sle_and_gle()`. Every reserve expiry, reassignment and rollback cancels or supersedes a Stock Entry, so this is the single most damaging site in the class. |
+| F2 | `erpnext/accounts/doctype/journal_entry/journal_entry.py` | Journal Entry list (one row per entry, not per account row) |
+| F3 | `erpnext/buying/doctype/request_for_quotation/request_for_quotation.py` | RFQ list |
+| F4 | `erpnext/controllers/queries.py` | Blanket Order list |
+| F5 | `erpnext/stock/report/stock_and_account_value_comparison/` — Stock Ledger query | Stock-vs-GL reconciliation report |
+| F6 | same file — GL Entry query | same |
+| F7 | `india_compliance/gst_india/overrides/subcontracting_transaction.py` — Subcontracting Receipt | job-work subcontracting (E-08 scope) |
+| F8 | same file — Stock Entry | job-work subcontracting (E-08 scope) |
+| F9 | `erpnext/patches/v12_0/repost_stock_ledger_entries_for_target_warehouse.py` | **`bench migrate` on every fresh site** |
+
+Two of the eleven candidates are **not** patched, and the reasons are recorded
+rather than glossed over:
+
+- `erpnext/buying/doctype/purchase_receipt/purchase_receipt.py` is a **false
+  positive**: its `group_by` is a backticked, table-qualified name, not a
+  column list.
+- `erpnext/patches/v15_0/refactor_closing_stock_balance.py` queries a DocType
+  (`Closing Stock Balance`) that does not exist in v16, so the statement cannot
+  execute; the patch is a no-op on this version.
+
+### Why F9 is the most dangerous of the nine
+
+`bench migrate` **skips** a failing patch instead of aborting. On an unpatched
+image a newly created client site would therefore install with one migration
+silently skipped and the failure recorded only in `tabPatch Log.skipped` — no
+error, no non-zero exit, and a stock ledger that was never reposted for the
+target warehouse. That is not an acceptable failure mode for a site about to
+hold a client's stock.
+
+Measured, on the unpatched image, by deleting the v12 patch's row from
+`tabPatch Log` and re-running `bench migrate`:
+
+```
+Executing erpnext.patches.v12_0.repost_stock_ledger_entries_for_target_warehouse in probe.localhost
+psycopg2.errors.GroupingError: column "tabUser Permission.is_default" must
+appear in the GROUP BY clause or be used in an aggregate function
+```
+
+After the patch, a fresh site migration completes with `tabPatch Log.skipped`
+empty.
+
+### The fix applied
+
+Seven sites (F1–F4, F7, F8) add each selected column to the `GROUP BY`. Every
+added column is functionally dependent on the grouping key, so the grouping
+granularity — and therefore the result set — is unchanged.
+
+Two sites (F5, F6) need a **different** fix. They select the ledger row's
+`name` alongside a `SUM()` grouped by the *voucher*:
+
+```python
+fields=["name", "voucher_type", "voucher_no",
+        {"SUM": "stock_value_difference", "as": "stock_value"}, ...],
+group_by="voucher_type, voucher_no",
+```
+
+`name` is the ledger row key and is **not** functionally dependent on the
+voucher, so appending it to the `GROUP BY` would change the grouping
+granularity and break the aggregation. Those two aggregate the key instead:
+
+```python
+fields=[{"MIN": "name", "as": "name"}, "voucher_type", "voucher_no", ...],
+group_by="voucher_type, voucher_no, posting_date, posting_time",
+```
+
+which keeps exactly one row per voucher and preserves the sum.
+
+One site (F9) drops the offending column from the `SELECT` instead, because
+the patch never reads it:
+
+```python
+# before
+fields=[{"COUNT": "*", "as": "p_count"}, "is_default", "user"]
+# after
+fields=[{"COUNT": "*", "as": "p_count"}, "user"]
+```
+
+The result set — one row per user with its permission count — is identical.
+
+---
+
 ## Blast radius on this project
 
 C and D are on the **Payment Entry** path, which is where reserve settlement
@@ -334,6 +452,7 @@ the plan never mentioned them.
 | C | ERPNext | Payment Entry order-to-bill / negative outstanding | yes — settlement |
 | D | ERPNext | Payment Entry negative outstanding | yes — settlement |
 | E | india_compliance (client-owned) | GSTR-1 books data, GSTR-3B outward advances | yes — GST compliance reporting |
+| F | ERPNext core + india_compliance (client-owned) | **Stock Entry cancel** (reserve expiry / reassignment / rollback), Journal Entry list, RFQ list, Blanket Order list, Stock-vs-GL reconciliation report, **site migration**, job-work subcontracting | yes — F1 is on the reserve path itself, F9 on every new client site |
 
 ---
 
@@ -347,15 +466,19 @@ Properties:
 - **Exact-match only.** Every replacement is a literal byte-for-byte string.
   If the upstream source changes, the count no longer matches and the script
   **fails the build** rather than shipping an unpatched image.
-- **Expected counts are explicit** (1 for A, B1, B2, D, E1, E2, E3, E4, E5,
-  E6; 4 for C).
+- **Expected counts are explicit** (1 for A, B1, B2, D, E1–E6 and F1–F9;
+  4 for C).
 - **Post-conditions are verified** after patching: all patched files compile,
   the aggregate guard is present, the CTE rewrites are present, the
   `coalesce(nullif(...))` / quoted-literal counts are exactly as expected, and
-  each of the six `india_compliance` rewrites is present exactly once.
+  each of the six `india_compliance` rewrites and each of the nine blocker-F
+  rewrites is present exactly once.
 - **No business logic changes.** Every edit is SQL portability only, and every
   resulting statement is valid on MariaDB too — the same image runs on either
   database.
+
+The patch is **23 exact-match replacements across 13 files in three apps**, in
+six blocker classes (A, B1/B2, C, D, E1–E6, F1–F9).
 
 The patch was dry-run against three different base images (`frappe 16.63.1`,
 `frappe 16.65.0 / erpnext 16.62.0`, `frappe 16.65.0 / erpnext 16.63.0`) and
@@ -372,8 +495,8 @@ only variable.
 
 | Arm | Build arg | Image digest | Patch detected by the probe | E-03 |
 |---|---|---|---|---|
-| Baseline | `APPLY_POSTGRES_PATCHES=0` | `sha256:9a5398c4aa4b30b1ac7face992b7470523a68076d0f2ff6d95450fbecde77974` | `all_applied: false` | **FAIL** |
-| Production | `APPLY_POSTGRES_PATCHES=1` | `sha256:65f17956b2207ccca319d806021ca449f1430a8b9c7a74e39989b4d86b103705` | `all_applied: true` | **PASS** |
+| Baseline | `APPLY_POSTGRES_PATCHES=0` | `sha256:c0d4e4bc94f825c4100578b94097eca4e56cad41d34f70f7de56648e702be86f` | `all_applied: false` | **FAIL** |
+| Production | `APPLY_POSTGRES_PATCHES=1` | `sha256:6fa7c259679398e8672afeda01ce9032d0b4103bc0df76316bc34cf7471e359b` | `all_applied: true` | **PASS** |
 
 The probe **detects** the patch state by reading the patched files on disk, so
 an evidence file cannot claim a patch state that was not actually in effect.
@@ -416,5 +539,6 @@ for `validate_against_pcv` and `QueryPaymentLedger`". Measured reality:
 | a released tag fixes `validate_against_pcv` | **no released tag does**; the fix is on an unmerged fork only |
 | a released tag fixes `QueryPaymentLedger` | **no**; same fork |
 | the fix would be enough | **no** — the fork predates the stock-side lookups and leaves them broken |
-| only two constructs are affected | **no** — five; three of them (C, D, E) were never mentioned, and two of those (C, D) are on the Payment Entry path while E is in the client-owned GST app |
+| only two constructs are affected | **no** — six classes; four of them (C, D, E, F) were never mentioned, two of those (C, D) are on the Payment Entry path, E is in the client-owned GST app, and F includes a site-migration blocker that `bench migrate` would have *skipped* rather than failed on |
 | raising the pin fixes it | **no** — the blockers are byte-identical in 16.9.1, 16.21.1, 16.62.0 and 16.63.0 |
+| probing the gates is enough to find them all | **no** — E was found by running a report, F only by a static scan of every `get_all`/`get_list` call site |

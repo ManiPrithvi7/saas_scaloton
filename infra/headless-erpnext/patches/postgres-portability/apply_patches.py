@@ -80,6 +80,34 @@ PostgreSQL 16, not inferred from source reading:
      after the GROUP BY has been set. Those callers are patched too, so that
      everything they select is also grouped by.
 
+  F. `frappe.get_all(..., fields=[...], group_by="...")` across frappe,
+     erpnext and india_compliance
+     Frappe's ORM builds `SELECT <fields> ... GROUP BY <group_by>` without
+     checking that the selected columns are grouped. MariaDB accepts the
+     result (it does not enable ONLY_FULL_GROUP_BY) and takes an arbitrary
+     row of each group to supply the ungrouped values. PostgreSQL rejects
+     the statement:
+         GroupingError: column "tabX.y" must appear in the GROUP BY clause
+         or be used in an aggregate function
+
+     Nine sites are affected; every one was found by SCANNING the three
+     installed apps for `get_all`/`get_list` calls that pass both `fields`
+     and `group_by`, and was then reproduced at runtime on PostgreSQL 16.
+
+     F1 is the one that matters most: cancelling any submitted Stock Entry
+     with ledger rows reaches
+     erpnext.stock.stock_ledger.get_items_to_be_repost(), so the reserve
+     expiry, reassignment and rollback paths all died there. F9 is a
+     MIGRATION-time blocker - `bench migrate` runs it on every fresh site,
+     and `bench migrate` SKIPS a failing patch instead of aborting, so a new
+     client site would silently install with one migration skipped.
+
+     The fix is the same shape as blockers E1-E6: every selected column that
+     is functionally dependent on the grouping key is added to the GROUP BY,
+     and a selected column that is not functionally dependent on it (the row
+     `name` of a child table, when the group is a voucher) is aggregated
+     with MIN() instead.
+
 SCOPE AND SAFETY
 ----------------
 * Every change is SQL-portability only. No business logic, no accounting
@@ -117,6 +145,20 @@ IC_GSTR1_BOOKS_MAP = (
 )
 IC_GSTR3B_OUTWARD = (
     f"{APPS}/india_compliance/india_compliance/gst_india/utils/gstr3b/gstr3b_outward_data.py"
+)
+IC_SUBCONTRACTING = (
+    f"{APPS}/india_compliance/india_compliance/gst_india/overrides/subcontracting_transaction.py"
+)
+ERPNEXT_STOCK_LEDGER = f"{APPS}/erpnext/erpnext/stock/stock_ledger.py"
+ERPNEXT_JOURNAL_ENTRY = f"{APPS}/erpnext/erpnext/accounts/doctype/journal_entry/journal_entry.py"
+ERPNEXT_RFQ = f"{APPS}/erpnext/erpnext/buying/doctype/request_for_quotation/request_for_quotation.py"
+ERPNEXT_QUERIES = f"{APPS}/erpnext/erpnext/controllers/queries.py"
+ERPNEXT_STOCK_VALUE_REPORT = (
+    f"{APPS}/erpnext/erpnext/stock/report/stock_and_account_value_comparison/"
+    "stock_and_account_value_comparison.py"
+)
+ERPNEXT_PATCH_V12_REPOST = (
+    f"{APPS}/erpnext/erpnext/patches/v12_0/repost_stock_ledger_entries_for_target_warehouse.py"
 )
 
 # --------------------------------------------------------------------------
@@ -319,6 +361,199 @@ E6_NEW = """        return (
         )
 """
 
+# --------------------------------------------------------------------------
+# F. `frappe.get_all(..., fields=[...], group_by="...")` where the SELECT
+# list contains columns that are neither grouped nor aggregated.
+#
+# MariaDB accepts these (it does not enable ONLY_FULL_GROUP_BY) and picks an
+# arbitrary row of each group to supply the ungrouped values. PostgreSQL
+# rejects the statement outright:
+#     GroupingError: column "tabX.y" must appear in the GROUP BY clause
+#                     or be used in an aggregate function
+#
+# Every site below was FOUND BY SCANNING the three installed apps (frappe,
+# erpnext, india_compliance) for `get_all`/`get_list` calls that pass both
+# `fields` and `group_by`, and was then reproduced at runtime on PostgreSQL 16.
+#
+# The fix is the same shape as blockers E1-E6: every selected column that is
+# functionally dependent on the grouping key is added to the GROUP BY, and a
+# column that is NOT functionally dependent on it (the row `name` of a child
+# table, when the group is a voucher) is aggregated instead.
+#
+# F1 is on the reserve-governance critical path: cancelling any submitted
+# Stock Entry with ledger rows reaches
+# erpnext.stock.stock_ledger.get_items_to_be_repost(), so the reserve expiry,
+# reassignment and rollback paths all died there.
+# --------------------------------------------------------------------------
+F1_OLD = """\t\t\tfields=["item_code", "warehouse", "posting_date", "posting_time", "creation", "posting_datetime"],
+\t\t\torder_by="creation asc",
+\t\t\tgroup_by="item_code, warehouse",
+"""
+
+F1_NEW = """\t\t\tfields=["item_code", "warehouse", "posting_date", "posting_time", "creation", "posting_datetime"],
+\t\t\torder_by="creation asc",
+\t\t\t# PostgreSQL: every selected column must be grouped or aggregated.
+\t\t\t# The added columns are functionally dependent on (item_code, warehouse),
+\t\t\t# so the result set is unchanged on MariaDB and PostgreSQL.
+\t\t\tgroup_by="item_code, warehouse, posting_date, posting_time, creation, posting_datetime",
+"""
+
+F2_OLD = """\t\tfields=["name", "posting_date", "remark"],
+\t\torder_by="name desc",
+\t\tlimit_start=start,
+\t\tlimit_page_length=page_len,
+\t\tas_list=True,
+\t\t# one row per entry, not per matching account row. group_by rather than distinct: frappe
+\t\t# drops ORDER BY from a distinct query on postgres, which would lose the ordering above.
+\t\tgroup_by="name",
+"""
+
+F2_NEW = """\t\tfields=["name", "posting_date", "remark"],
+\t\torder_by="name desc",
+\t\tlimit_start=start,
+\t\tlimit_page_length=page_len,
+\t\tas_list=True,
+\t\t# one row per entry, not per matching account row. group_by rather than distinct: frappe
+\t\t# drops ORDER BY from a distinct query on postgres, which would lose the ordering above.
+\t\t# PostgreSQL additionally requires every selected column to be grouped:
+\t\t# posting_date and remark are functionally dependent on name.
+\t\tgroup_by="name, posting_date, remark",
+"""
+
+F3_OLD = """\t\tfields=["name", "transaction_date", "company"],
+\t\tgroup_by="name",
+"""
+
+F3_NEW = """\t\tfields=["name", "transaction_date", "company"],
+\t\t# PostgreSQL: group by every selected column (all are functionally
+\t\t# dependent on the primary key name).
+\t\tgroup_by="name, transaction_date, company",
+"""
+
+F4_OLD = """\t\tfields=["name", "blanket_order_type", "to_date"],
+\t\tgroup_by="name",
+"""
+
+F4_NEW = """\t\tfields=["name", "blanket_order_type", "to_date"],
+\t\t# PostgreSQL: group by every selected column (all are functionally
+\t\t# dependent on the primary key name).
+\t\tgroup_by="name, blanket_order_type, to_date",
+"""
+
+F5_OLD = """\t\tfields=[
+\t\t\t"name",
+\t\t\t"voucher_type",
+\t\t\t"voucher_no",
+\t\t\t{"SUM": "stock_value_difference", "as": "stock_value"},
+\t\t\t"posting_date",
+\t\t\t"posting_time",
+\t\t],
+\t\tgroup_by="voucher_type, voucher_no",
+"""
+
+F5_NEW = """\t\tfields=[
+\t\t\t# PostgreSQL: `name` is the ledger row key and is NOT functionally
+\t\t\t# dependent on the voucher, so it is aggregated rather than selected
+\t\t\t# raw. posting_date/posting_time are constant within a voucher.
+\t\t\t{"MIN": "name", "as": "name"},
+\t\t\t"voucher_type",
+\t\t\t"voucher_no",
+\t\t\t{"SUM": "stock_value_difference", "as": "stock_value"},
+\t\t\t"posting_date",
+\t\t\t"posting_time",
+\t\t],
+\t\tgroup_by="voucher_type, voucher_no, posting_date, posting_time",
+"""
+
+F6_OLD = """\t\tfields=[
+\t\t\t"name",
+\t\t\t"voucher_type",
+\t\t\t"voucher_no",
+\t\t\t"posting_date",
+\t\t\t{
+\t\t\t\t"SUB": [{"SUM": "debit_in_account_currency"}, {"SUM": "credit_in_account_currency"}],
+\t\t\t\t"as": "account_value",
+\t\t\t},
+\t\t],
+\t\tgroup_by="voucher_type, voucher_no",
+"""
+
+F6_NEW = """\t\tfields=[
+\t\t\t# PostgreSQL: `name` is the GL row key and is NOT functionally
+\t\t\t# dependent on the voucher, so it is aggregated rather than selected
+\t\t\t# raw. posting_date is constant within a voucher.
+\t\t\t{"MIN": "name", "as": "name"},
+\t\t\t"voucher_type",
+\t\t\t"voucher_no",
+\t\t\t"posting_date",
+\t\t\t{
+\t\t\t\t"SUB": [{"SUM": "debit_in_account_currency"}, {"SUM": "credit_in_account_currency"}],
+\t\t\t\t"as": "account_value",
+\t\t\t},
+\t\t],
+\t\tgroup_by="voucher_type, voucher_no, posting_date",
+"""
+
+# F7/F8 are in india_compliance, which indents with spaces.
+F7_OLD = """    return frappe.get_list(
+        "Subcontracting Receipt",
+        filters=_filters,
+        fields=["name", "posting_date"],
+        group_by="name",
+        as_list=True,
+    )
+"""
+
+F7_NEW = """    return frappe.get_list(
+        "Subcontracting Receipt",
+        filters=_filters,
+        fields=["name", "posting_date"],
+        # PostgreSQL: group by every selected column (posting_date is
+        # functionally dependent on the primary key name).
+        group_by="name, posting_date",
+        as_list=True,
+    )
+"""
+
+F8_OLD = """    return frappe.get_list(
+        "Stock Entry",
+        filters=_filters,
+        or_filters=or_filters,
+        fields=["name", "posting_date", "subcontracting_order"],
+        group_by="name",
+        as_list=True,
+    )
+"""
+
+F8_NEW = """    return frappe.get_list(
+        "Stock Entry",
+        filters=_filters,
+        or_filters=or_filters,
+        fields=["name", "posting_date", "subcontracting_order"],
+        # PostgreSQL: group by every selected column (both are functionally
+        # dependent on the primary key name).
+        group_by="name, posting_date, subcontracting_order",
+        as_list=True,
+    )
+"""
+
+# F9 is a MIGRATION-time blocker: `bench migrate` runs it on every fresh site.
+# It selects `is_default`, which is not functionally dependent on `user`, and
+# the value is never read by the patch. Dropping it from the SELECT list keeps
+# the result set (one row per user with its permission count) exactly as it
+# was, and makes the statement valid on PostgreSQL.
+F9_OLD = """\t\tfields=[{"COUNT": "*", "as": "p_count"}, "is_default", "user"],
+\t\tfilters={"allow": "Warehouse"},
+\t\tgroup_by="user",
+"""
+
+F9_NEW = """\t\t# PostgreSQL: `is_default` is not functionally dependent on `user` and is
+\t\t# never read below, so it is dropped from the SELECT rather than grouped.
+\t\tfields=[{"COUNT": "*", "as": "p_count"}, "user"],
+\t\tfilters={"allow": "Warehouse"},
+\t\tgroup_by="user",
+"""
+
 PATCHES = [
     # (label, path, [(old, new, expected_count), ...])
     ("A  frappe query layer: aggregate selects are not ordered", FRAPPE_QUERY, [(A_OLD, A_NEW, 1)]),
@@ -356,6 +591,51 @@ PATCHES = [
         "E6 india_compliance GSTR-1 document issued: group by gst_treatment",
         IC_GSTR1_DATA,
         [(E6_OLD, E6_NEW, 1)],
+    ),
+    (
+        "F1 erpnext stock ledger: group by the repost columns",
+        ERPNEXT_STOCK_LEDGER,
+        [(F1_OLD, F1_NEW, 1)],
+    ),
+    (
+        "F2 erpnext journal entry: group by every selected column",
+        ERPNEXT_JOURNAL_ENTRY,
+        [(F2_OLD, F2_NEW, 1)],
+    ),
+    (
+        "F3 erpnext request for quotation: group by every selected column",
+        ERPNEXT_RFQ,
+        [(F3_OLD, F3_NEW, 1)],
+    ),
+    (
+        "F4 erpnext blanket order: group by every selected column",
+        ERPNEXT_QUERIES,
+        [(F4_OLD, F4_NEW, 1)],
+    ),
+    (
+        "F5 erpnext stock/account value report: group by the stock ledger columns",
+        ERPNEXT_STOCK_VALUE_REPORT,
+        [(F5_OLD, F5_NEW, 1)],
+    ),
+    (
+        "F6 erpnext stock/account value report: group by the GL columns",
+        ERPNEXT_STOCK_VALUE_REPORT,
+        [(F6_OLD, F6_NEW, 1)],
+    ),
+    (
+        "F7 india_compliance subcontracting receipt: group by every selected column",
+        IC_SUBCONTRACTING,
+        [(F7_OLD, F7_NEW, 1)],
+    ),
+    (
+        "F8 india_compliance subcontracting stock entry: group by every selected column",
+        IC_SUBCONTRACTING,
+        [(F8_OLD, F8_NEW, 1)],
+    ),
+    (
+        "F9 erpnext v12 patch: drop the ungrouped is_default column",
+        ERPNEXT_PATCH_V12_REPOST,
+        [(F9_OLD, F9_NEW, 1)],
     ),
 ]
 
@@ -460,6 +740,48 @@ def main():
     assert E4_OLD not in o, "india_compliance E4 did not land"
     assert o.count(E4_NEW) == 1, "expected exactly one patched GSTR-3B outward query"
     print("  ok  india_compliance GSTR-1/GSTR-3B callers group by what they select")
+
+    with open(IC_SUBCONTRACTING, encoding="utf-8") as f:
+        s = f.read()
+    assert F7_OLD not in s, "india_compliance F7 did not land"
+    assert F8_OLD not in s, "india_compliance F8 did not land"
+    assert s.count(F7_NEW) == 1, "expected exactly one patched subcontracting receipt query"
+    assert s.count(F8_NEW) == 1, "expected exactly one patched subcontracting stock entry query"
+    print("  ok  india_compliance subcontracting queries group by what they select")
+
+    with open(ERPNEXT_STOCK_LEDGER, encoding="utf-8") as f:
+        sl = f.read()
+    assert F1_OLD not in sl, "erpnext F1 did not land"
+    assert sl.count(F1_NEW) == 1, "expected exactly one patched stock ledger repost query"
+    print("  ok  erpnext stock ledger repost query groups by what it selects")
+
+    with open(ERPNEXT_JOURNAL_ENTRY, encoding="utf-8") as f:
+        je = f.read()
+    assert F2_OLD not in je, "erpnext F2 did not land"
+    assert je.count(F2_NEW) == 1, "expected exactly one patched journal entry query"
+
+    with open(ERPNEXT_RFQ, encoding="utf-8") as f:
+        rfq = f.read()
+    assert F3_OLD not in rfq, "erpnext F3 did not land"
+    assert rfq.count(F3_NEW) == 1, "expected exactly one patched RFQ query"
+
+    with open(ERPNEXT_QUERIES, encoding="utf-8") as f:
+        qy = f.read()
+    assert F4_OLD not in qy, "erpnext F4 did not land"
+    assert qy.count(F4_NEW) == 1, "expected exactly one patched blanket order query"
+
+    with open(ERPNEXT_STOCK_VALUE_REPORT, encoding="utf-8") as f:
+        rep = f.read()
+    assert F5_OLD not in rep, "erpnext F5 did not land"
+    assert F6_OLD not in rep, "erpnext F6 did not land"
+    assert rep.count(F5_NEW) == 1, "expected exactly one patched stock ledger report query"
+    assert rep.count(F6_NEW) == 1, "expected exactly one patched GL report query"
+
+    with open(ERPNEXT_PATCH_V12_REPOST, encoding="utf-8") as f:
+        v12 = f.read()
+    assert F9_OLD not in v12, "erpnext F9 did not land"
+    assert v12.count(F9_NEW) == 1, "expected exactly one patched v12 migration query"
+    print("  ok  erpnext get_all/group_by queries group by what they select")
 
     return 0
 

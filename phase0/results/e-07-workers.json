@@ -1,7 +1,7 @@
 {
   "probe": "E-07 worker/scheduler/cron infrastructure",
   "site": "frontend",
-  "checked_at": "2026-12-10T09:11:02Z",
+  "checked_at": "2026-12-10T11:21:10Z",
   "status": "PASS",
   "error": null,
   "checks": {
@@ -58,7 +58,7 @@
         {
           "queue": "short",
           "redis_key": "rq:queue:home-frappe-frappe-bench:short",
-          "registered_consumers": 1,
+          "registered_consumers": 4,
           "queued_depth": 0,
           "has_consumer": true,
           "stuck_jobs": []
@@ -66,7 +66,7 @@
         {
           "queue": "default",
           "redis_key": "rq:queue:home-frappe-frappe-bench:default",
-          "registered_consumers": 1,
+          "registered_consumers": 4,
           "queued_depth": 0,
           "has_consumer": true,
           "stuck_jobs": []
@@ -74,7 +74,7 @@
         {
           "queue": "long",
           "redis_key": "rq:queue:home-frappe-frappe-bench:long",
-          "registered_consumers": 1,
+          "registered_consumers": 4,
           "queued_depth": 0,
           "has_consumer": true,
           "stuck_jobs": []
@@ -83,7 +83,7 @@
       "unconsumed_queues": [],
       "queues_with_backlog": []
     },
-    "scheduled_job_log_rows_before": 61,
+    "scheduled_job_log_rows_before": 138,
     "scheduler_state_after_enable": {
       "system_settings_enable_scheduler": 1,
       "is_scheduler_inactive": false,
@@ -93,53 +93,53 @@
       "maintenance_mode_conf": null
     },
     "probe_job_type": {
-      "name": "fk5ig7l5do",
+      "name": "rs3ensom9i",
       "method": "frappe.model.utils.user_settings.sync_user_settings",
       "frequency": "Cron",
       "cron_format": "* * * * *",
       "create_log": 1,
       "stopped": 0,
       "effective_queue": "default",
-      "next_execution": "2026-12-10 14:42:00"
+      "next_execution": "2026-12-10 16:52:00"
     },
     "forced_enqueue": {
-      "rq_job_id": "scheduled_job||fk5ig7l5do",
+      "rq_job_id": "scheduled_job||rs3ensom9i",
       "enqueue_returned": true,
       "worker_consumed": true,
       "origin_queue": "home-frappe-frappe-bench:default",
-      "worker_name": "4bf145922f5941e38edb04fad1bcfc51",
+      "worker_name": "b9b5e44086e44dc2bb4dfca2908d5845",
       "status": "finished",
-      "enqueued_at": "2026-12-10T09:11:03.135610+00:00",
-      "started_at": "2026-12-10T09:11:03.140127+00:00",
-      "ended_at": "2026-12-10T09:11:04.280939+00:00",
-      "probe_enqueue_call_at": "2026-12-10T09:11:03",
-      "lag_enqueue_to_start_s": 0.006846427917480469,
-      "lag_start_to_end_s": 1.140812,
-      "lag_enqueue_to_end_s": 1.1476585865020752
+      "enqueued_at": "2026-12-10T11:21:10.911160+00:00",
+      "started_at": "2026-12-10T11:21:10.933015+00:00",
+      "ended_at": "2026-12-10T11:21:12.480187+00:00",
+      "probe_enqueue_call_at": "2026-12-10T11:21:10",
+      "lag_enqueue_to_start_s": 0.02428460121154785,
+      "lag_start_to_end_s": 1.547172,
+      "lag_enqueue_to_end_s": 1.5714564323425293
     },
     "live_scheduler": {
       "observation_seconds": 360,
       "firings_observed": 5,
       "firing_timestamps": [
-        "2026-12-10 14:42:34.695401",
-        "2026-12-10 14:43:34.696874",
-        "2026-12-10 14:44:35.581571",
-        "2026-12-10 14:45:34.688891",
-        "2026-12-10 14:46:34.714937"
+        "2026-12-10 16:52:51.107629",
+        "2026-12-10 16:53:49.185957",
+        "2026-12-10 16:54:49.194821",
+        "2026-12-10 16:55:49.209701",
+        "2026-12-10 16:56:49.687660"
       ],
       "intervals_between_firings_s": [
+        58.1,
         60.0,
-        60.9,
-        59.1,
-        60.0
+        60.0,
+        60.5
       ],
       "requested_cron": "* * * * *",
       "requested_interval_s": 60,
       "actual_interval_s": [
+        58.1,
         60.0,
-        60.9,
-        59.1,
-        60.0
+        60.0,
+        60.5
       ],
       "scheduler_log_rows_created": 5
     },
@@ -177,7 +177,7 @@
         {
           "queue": "short",
           "redis_key": "rq:queue:home-frappe-frappe-bench:short",
-          "registered_consumers": 1,
+          "registered_consumers": 2,
           "queued_depth": 0,
           "has_consumer": true,
           "stuck_jobs": []
@@ -185,7 +185,7 @@
         {
           "queue": "default",
           "redis_key": "rq:queue:home-frappe-frappe-bench:default",
-          "registered_consumers": 1,
+          "registered_consumers": 2,
           "queued_depth": 0,
           "has_consumer": true,
           "stuck_jobs": []
@@ -193,7 +193,7 @@
         {
           "queue": "long",
           "redis_key": "rq:queue:home-frappe-frappe-bench:long",
-          "registered_consumers": 1,
+          "registered_consumers": 2,
           "queued_depth": 0,
           "has_consumer": true,
           "stuck_jobs": []
@@ -202,7 +202,7 @@
       "unconsumed_queues": [],
       "queues_with_backlog": []
     },
-    "scheduled_job_log_rows_after": 104,
+    "scheduled_job_log_rows_after": 144,
     "scheduler_config_after": {
       "common_site_config_scheduler_tick_interval": "60",
       "default_scheduler_tick_seconds": 240,
@@ -218,14 +218,14 @@
       "maintenance_mode_conf": null
     },
     "cleanup": [
-      "Scheduled Job Type fk5ig7l5do"
+      "Scheduled Job Type rs3ensom9i"
     ]
   },
   "failures": [],
   "skips": [],
   "provenance": {
     "image_tag": "flowos/erpnext:16.63.0-ic-pg1",
-    "image_digest": "sha256:65f17956b2207ccca319d806021ca449f1430a8b9c7a74e39989b4d86b103705",
+    "image_digest": "sha256:6fa7c259679398e8672afeda01ce9032d0b4103bc0df76316bc34cf7471e359b",
     "base_image": "frappe/erpnext:v16.63.0@sha256:95a1e2d942905bfa87929cbec7559e50e76a99a8ad5b771e92f1dbd4c499c481",
     "site": "frontend",
     "db_type": "postgres",
@@ -245,6 +245,15 @@
       "E4_gstr3b_outward_group_by": true,
       "E5_gstr1_document_issued_group_by": true,
       "E6_gstr1_document_issued_join_group_by": true,
+      "F1_stock_ledger_repost_group_by": true,
+      "F2_journal_entry_group_by": true,
+      "F3_request_for_quotation_group_by": true,
+      "F4_blanket_order_group_by": true,
+      "F5_stock_value_report_sle_group_by": true,
+      "F6_stock_value_report_gl_group_by": true,
+      "F7_ic_subcontracting_receipt_group_by": true,
+      "F8_ic_subcontracting_stock_entry_group_by": true,
+      "F9_v12_repost_patch_dropped_is_default": true,
       "all_applied": true
     },
     "python": "3.14.11"
