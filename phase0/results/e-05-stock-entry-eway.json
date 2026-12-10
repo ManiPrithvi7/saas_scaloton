@@ -1,0 +1,63 @@
+{
+  "checks": {
+    "E-05_ewaybill": {
+      "attempted": false,
+      "reason": "no_client_credentials"
+    },
+    "E-05_sle_committed": {
+      "after": 29,
+      "before": 29,
+      "entry_still_submitted": true
+    },
+    "E-05_stock_entry": {
+      "above_threshold": true,
+      "amount": 60000.0,
+      "docstatus": 1,
+      "name": "MAT-STE-00026"
+    },
+    "nic_credentials_present": false,
+    "sandbox_mode": 1
+  },
+  "command": "cd infra/headless-erpnext && ERPNEXT_IMAGE_TAG=flowos/erpnext:16.63.0-ic-pg1 ERPNEXT_IMAGE_DIGEST=$(docker image inspect flowos/erpnext:16.63.0-ic-pg1 --format '{{.Id}}') ERPNEXT_BASE_IMAGE=frappe/erpnext:v16.63.0@sha256:95a1e2d942905bfa87929cbec7559e50e76a99a8ad5b771e92f1dbd4c499c481 ../../phase0/probes/run_probe.sh probe_gst_invoice.py",
+  "company": "GST Probe Co",
+  "failures": [],
+  "gate": "E-05",
+  "provenance": {
+    "base_image": "frappe/erpnext:v16.63.0@sha256:95a1e2d942905bfa87929cbec7559e50e76a99a8ad5b771e92f1dbd4c499c481",
+    "db_type": "postgres",
+    "erpnext_version": "16.63.0",
+    "frappe_version": "16.65.0",
+    "image_digest": "sha256:65f17956b2207ccca319d806021ca449f1430a8b9c7a74e39989b4d86b103705",
+    "image_tag": "flowos/erpnext:16.63.0-ic-pg1",
+    "india_compliance_version": "16.12.0",
+    "postgres_portability_patch": {
+      "A_frappe_query_aggregate_guard": true,
+      "B1_querypaymentledger_vouchers_cte": true,
+      "B2_querypaymentledger_outstanding_cte": true,
+      "C_payment_entry_mariadb_if": true,
+      "D_payment_entry_quoted_literal": true,
+      "E1_gstr1_11a_group_by": true,
+      "E2_gstr1_11b_group_by": true,
+      "E3_gstr1_books_map_group_by": true,
+      "E4_gstr3b_outward_group_by": true,
+      "E5_gstr1_document_issued_group_by": true,
+      "E6_gstr1_document_issued_join_group_by": true,
+      "all_applied": true
+    },
+    "postgres_version": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+    "python": "3.14.11",
+    "site": "frontend"
+  },
+  "site": "frontend",
+  "skips": [
+    "e-Way Bill / IRN generation skipped: no client NIC/GSP credentials configured in GST Settings (expected in a credential-free staging run)"
+  ],
+  "source_probe": {
+    "evidence_file": "e-04-gst-invoice.json",
+    "note": "E-04, E-05 and E-06 are produced by ONE probe run. This file is an EXCERPT of that run, not a separate run: the raw JSON is in e-04-gst-invoice.json. The excerpt carries the same provenance block as the source file.",
+    "probe": "probe_gst_invoice"
+  },
+  "status": "PASS_WITH_SKIPS",
+  "what_this_proves": "A Stock Entry above the Rs 50,000 e-Way Bill threshold (Rs 60,000) submits and commits on PostgreSQL: the Stock Ledger Entry count is unchanged across the e-Way Bill attempt and the Stock Entry is still docstatus 1 afterwards. The NIC/GSP call itself is SKIPPED, not faked, because no client credentials are configured in GST Settings on this credential-free staging site.",
+  "why_the_ewaybill_call_is_skipped_not_passed": "A NIC outage or zero API credits must never look like a pass. The probe reports attempted=false with reason=no_client_credentials and records the skip explicitly. E-05 therefore PASSES on the decoupling contract (the GST path cannot undo custody) and SKIPS the network leg."
+}

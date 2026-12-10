@@ -1,0 +1,19 @@
+  File "<stdin>", line 682, in <module>
+  File "<stdin>", line 551, in main
+  File "/home/frappe/frappe-bench/apps/erpnext/erpnext/accounts/general_ledger.py", line 887, in validate_against_pcv
+    last_pcv_date = frappe.db.get_value(
+  File "/home/frappe/frappe-bench/apps/frappe/frappe/database/database.py", line 584, in get_value
+    result = self.get_values(
+  File "/home/frappe/frappe-bench/apps/frappe/frappe/database/database.py", line 698, in get_values
+    out = query.run(as_dict=as_dict, debug=debug, update=update, run=run, pluck=pluck)
+  File "/home/frappe/frappe-bench/apps/frappe/frappe/query_builder/utils.py", line 155, in execute_query
+    result = frappe.local.db.sql(query, params, *args, **kwargs)  # nosemgrep
+  File "/home/frappe/frappe-bench/apps/frappe/frappe/database/postgres/database.py", line 249, in sql
+    return super().sql(modify_query(query), modify_values(values), *args, **kwargs)
+  File "/home/frappe/frappe-bench/apps/frappe/frappe/database/database.py", line 314, in sql
+    traceback.print_stack()
+Error in query:
+column "tabPeriod Closing Voucher.creation" must appear in the GROUP BY clause or be used in an aggregate function
+LINE 1: ...status"= '1' AND "company"='GL Probe Co' ORDER BY "creation"...
+                                                             ^
+

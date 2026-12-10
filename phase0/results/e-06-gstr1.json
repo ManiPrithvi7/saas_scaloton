@@ -1,0 +1,66 @@
+{
+  "checks": {
+    "E-06_gstr1": {
+      "b2b_rows": 0,
+      "categories": [
+        "B2B Regular",
+        "Document Issued",
+        "HSN Summary - B2B",
+        "rounding_difference"
+      ],
+      "filters": {
+        "company": "GST Probe Co",
+        "company_gstin": "27AAACB1234E1ZB",
+        "from_date": "2026-12-01",
+        "month_or_quarter": "December",
+        "to_date": "2026-12-10",
+        "year": 2026
+      },
+      "invoice_rows": 5,
+      "ran": true
+    },
+    "sandbox_mode": 1
+  },
+  "command": "cd infra/headless-erpnext && ERPNEXT_IMAGE_TAG=flowos/erpnext:16.63.0-ic-pg1 ERPNEXT_IMAGE_DIGEST=$(docker image inspect flowos/erpnext:16.63.0-ic-pg1 --format '{{.Id}}') ERPNEXT_BASE_IMAGE=frappe/erpnext:v16.63.0@sha256:95a1e2d942905bfa87929cbec7559e50e76a99a8ad5b771e92f1dbd4c499c481 ../../phase0/probes/run_probe.sh probe_gst_invoice.py",
+  "company": "GST Probe Co",
+  "failures": [],
+  "gate": "E-06",
+  "invoice_rows_note": "invoice_rows counts the Sales Invoice rows the GSTR-1 item-wise query returns for the probe company and period. The probe's own B2B inter-state invoice is one of them (company_gstin 27AAACB1234E1ZB, place of supply 29-Karnataka, IGST 18% on a taxable value of 10,000).",
+  "provenance": {
+    "base_image": "frappe/erpnext:v16.63.0@sha256:95a1e2d942905bfa87929cbec7559e50e76a99a8ad5b771e92f1dbd4c499c481",
+    "db_type": "postgres",
+    "erpnext_version": "16.63.0",
+    "frappe_version": "16.65.0",
+    "image_digest": "sha256:65f17956b2207ccca319d806021ca449f1430a8b9c7a74e39989b4d86b103705",
+    "image_tag": "flowos/erpnext:16.63.0-ic-pg1",
+    "india_compliance_version": "16.12.0",
+    "postgres_portability_patch": {
+      "A_frappe_query_aggregate_guard": true,
+      "B1_querypaymentledger_vouchers_cte": true,
+      "B2_querypaymentledger_outstanding_cte": true,
+      "C_payment_entry_mariadb_if": true,
+      "D_payment_entry_quoted_literal": true,
+      "E1_gstr1_11a_group_by": true,
+      "E2_gstr1_11b_group_by": true,
+      "E3_gstr1_books_map_group_by": true,
+      "E4_gstr3b_outward_group_by": true,
+      "E5_gstr1_document_issued_group_by": true,
+      "E6_gstr1_document_issued_join_group_by": true,
+      "all_applied": true
+    },
+    "postgres_version": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+    "python": "3.14.11",
+    "site": "frontend"
+  },
+  "site": "frontend",
+  "skips": [
+    "e-Way Bill / IRN generation skipped: no client NIC/GSP credentials configured in GST Settings (expected in a credential-free staging run)"
+  ],
+  "source_probe": {
+    "evidence_file": "e-04-gst-invoice.json",
+    "note": "E-04, E-05 and E-06 are produced by ONE probe run. This file is an EXCERPT of that run, not a separate run: the raw JSON is in e-04-gst-invoice.json. The excerpt carries the same provenance block as the source file.",
+    "probe": "probe_gst_invoice"
+  },
+  "status": "PASS_WITH_SKIPS",
+  "what_this_proves": "india_compliance 16.12.0 has no 'GSTR-1' query report: the return is produced by the GST Return Log doctype, which drives GSTR1BooksData. The probe therefore exercises the real SQL path: GSTR1Invoices.get_invoices_for_item_wise_summary() and GSTR1BooksData.prepare_mapped_data(). Both run to completion on PostgreSQL 16 with no SQL error, and the books data returns the expected GSTR-1 categories."
+}

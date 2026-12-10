@@ -1,0 +1,5 @@
+app_name = "phase0_probe"
+app_title = "Phase 0 Probe"
+app_publisher = "FlowOS"
+app_description = "Throwaway Phase 0 feasibility probe. Never deploy this app."
+app_version = "0.0.1"

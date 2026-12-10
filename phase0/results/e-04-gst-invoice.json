@@ -1,0 +1,114 @@
+{
+  "checks": {
+    "E-04_sales_invoice": {
+      "company_gstin": "27AAACB1234E1ZB",
+      "docstatus": 1,
+      "grand_total": 11800.0,
+      "gst_category": "Registered Regular",
+      "items": [
+        {
+          "gst_hsn_code": "12345678",
+          "gst_treatment": "Taxable",
+          "igst_amount": 1800.0,
+          "igst_rate": 18.0,
+          "item_code": "GST-STOCK",
+          "taxable_value": 10000.0
+        }
+      ],
+      "name": "SINV-26-00008",
+      "place_of_supply": "29-Karnataka",
+      "taxes": [
+        {
+          "account_head": "Output Tax IGST - GST",
+          "charge_type": "On Net Total",
+          "description": "IGST",
+          "gst_tax_type": "igst",
+          "net_amount": 10000.0,
+          "rate": 18.0,
+          "tax_amount": 1800.0
+        }
+      ],
+      "total_taxes": 1800.0
+    },
+    "E-05_ewaybill": {
+      "attempted": false,
+      "reason": "no_client_credentials"
+    },
+    "E-05_sle_committed": {
+      "after": 29,
+      "before": 29,
+      "entry_still_submitted": true
+    },
+    "E-05_stock_entry": {
+      "above_threshold": true,
+      "amount": 60000.0,
+      "docstatus": 1,
+      "name": "MAT-STE-00026"
+    },
+    "E-06_gstr1": {
+      "b2b_rows": 0,
+      "categories": [
+        "B2B Regular",
+        "Document Issued",
+        "HSN Summary - B2B",
+        "rounding_difference"
+      ],
+      "filters": {
+        "company": "GST Probe Co",
+        "company_gstin": "27AAACB1234E1ZB",
+        "from_date": "2026-12-01",
+        "month_or_quarter": "December",
+        "to_date": "2026-12-10",
+        "year": 2026
+      },
+      "invoice_rows": 5,
+      "ran": true
+    },
+    "sandbox_mode": 1
+  },
+  "company": "GST Probe Co",
+  "created_masters": [
+    "ERPNext country fixtures (India) already installed"
+  ],
+  "error": null,
+  "failures": [],
+  "gates": [
+    "E-04",
+    "E-05",
+    "E-06"
+  ],
+  "nic_credentials_present": false,
+  "probe": "probe_gst_invoice",
+  "provenance": {
+    "base_image": "frappe/erpnext:v16.63.0@sha256:95a1e2d942905bfa87929cbec7559e50e76a99a8ad5b771e92f1dbd4c499c481",
+    "db_type": "postgres",
+    "erpnext_version": "16.63.0",
+    "frappe_version": "16.65.0",
+    "image_digest": "sha256:65f17956b2207ccca319d806021ca449f1430a8b9c7a74e39989b4d86b103705",
+    "image_tag": "flowos/erpnext:16.63.0-ic-pg1",
+    "india_compliance_version": "16.12.0",
+    "postgres_portability_patch": {
+      "A_frappe_query_aggregate_guard": true,
+      "B1_querypaymentledger_vouchers_cte": true,
+      "B2_querypaymentledger_outstanding_cte": true,
+      "C_payment_entry_mariadb_if": true,
+      "D_payment_entry_quoted_literal": true,
+      "E1_gstr1_11a_group_by": true,
+      "E2_gstr1_11b_group_by": true,
+      "E3_gstr1_books_map_group_by": true,
+      "E4_gstr3b_outward_group_by": true,
+      "E5_gstr1_document_issued_group_by": true,
+      "E6_gstr1_document_issued_join_group_by": true,
+      "all_applied": true
+    },
+    "postgres_version": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+    "python": "3.14.11",
+    "site": "frontend"
+  },
+  "sandbox_mode": 1,
+  "site": "frontend",
+  "skips": [
+    "e-Way Bill / IRN generation skipped: no client NIC/GSP credentials configured in GST Settings (expected in a credential-free staging run)"
+  ],
+  "status": "PASS_WITH_SKIPS"
+}

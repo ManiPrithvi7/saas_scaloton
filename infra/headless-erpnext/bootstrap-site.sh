@@ -61,9 +61,37 @@ if [[ "${GST_SANDBOX}" != "0" ]]; then
     || echo "WARN: could not set GST Settings.sandbox_mode; set it manually before GST probes."
 fi
 
+# The scheduler process is inert unless System Settings.enable_scheduler is
+# set. A freshly created site has it UNSET (the DocType field default is '0'),
+# so `bench schedule` starts, takes its lock, ticks every scheduler_tick_interval
+# seconds — and enqueues nothing, ever. Measured on v16.21.1: 0 of 86
+# Scheduled Job Types had a last_execution after 40 minutes of runtime.
+# See phase0/results/e-07-workers.md.
+echo "==> Enabling the site scheduler (System Settings.enable_scheduler)..."
+docker compose exec -T backend bench --site "${SITE_NAME}" execute frappe.db.set_single_value \
+  --args '["System Settings", "enable_scheduler", 1]' \
+  || echo "WARN: could not enable System Settings.enable_scheduler; scheduled jobs will NOT run."
+
+# Verify the scheduler is actually live rather than trusting the write.
+SCHED_STATE="$(docker compose exec -T backend bench --site "${SITE_NAME}" execute \
+  frappe.utils.scheduler.is_scheduler_disabled 2>/dev/null || echo "unknown")"
+if [[ "${SCHED_STATE}" == "True" ]]; then
+  echo "WARN: the scheduler is still reported as DISABLED for site ${SITE_NAME}."
+fi
+
 # Client-owned compliance: the NIC GSP / India Compliance API secret belongs to
 # the client's GST Settings, never to site_config.json.
-if docker compose exec -T backend bench --site "${SITE_NAME}" get-config ic_api_secret 2>/dev/null | grep -q .; then
+#
+# NOTE: `bench get-config` does not exist in this Frappe build (only
+# `set-config` and `show-config`), so the check reads site_config.json
+# directly. `show-config` is unsuitable because it renders a table and would
+# also match unrelated values.
+if docker compose exec -T backend python3 -c "
+import json, sys
+with open('/home/frappe/frappe-bench/sites/${SITE_NAME}/site_config.json') as f:
+    cfg = json.load(f)
+sys.exit(0 if cfg.get('ic_api_secret') else 1)
+" 2>/dev/null; then
   echo "WARNING: ic_api_secret is present in site_config.json. Remove it; credentials belong to GST Settings."
 fi
 

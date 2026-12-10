@@ -1,0 +1,27 @@
+{
+  "probe": "probe_gst_invoice",
+  "gates": [
+    "E-04",
+    "E-05",
+    "E-06"
+  ],
+  "site": "frontend",
+  "status": "FAIL",
+  "error": "TypeError: get_round_off_applicable_accounts() takes 2 positional arguments but 3 were given",
+  "checks": {
+    "sandbox_mode": 1
+  },
+  "failures": [],
+  "skips": [],
+  "sandbox_mode": 1,
+  "checked_at": "2026-12-09",
+  "image": "flowos/erpnext:16.21.1-ic",
+  "image_base": "frappe/erpnext:v16.21.1 @ sha256:56da9de0e007290a7ccbf8eedbcbe8c6ee826d82f9dd14a7582809e75e4859d5",
+  "versions": {
+    "frappe": "16.20.0",
+    "erpnext": "16.21.1",
+    "india_compliance": "16.12.0",
+    "postgres": "16"
+  },
+  "note": "E-04 blocked by india_compliance/ERPNext signature mismatch on the pinned stack. See e-04-gst-invoice.json.md"
+}

@@ -1,0 +1,252 @@
+{
+  "probe": "E-07 worker/scheduler/cron infrastructure",
+  "site": "frontend",
+  "checked_at": "2026-12-10T09:11:02Z",
+  "status": "PASS",
+  "error": null,
+  "checks": {
+    "valid_queues": [
+      "short",
+      "default",
+      "long"
+    ],
+    "scheduler_config_before": {
+      "common_site_config_scheduler_tick_interval": "60",
+      "default_scheduler_tick_seconds": 240,
+      "effective_scheduler_tick_seconds": 60,
+      "scheduler_tick_is_minute_resolution": true
+    },
+    "scheduler_state_before": {
+      "system_settings_enable_scheduler": 1,
+      "is_scheduler_inactive": false,
+      "is_scheduler_disabled": false,
+      "disable_scheduler_conf": null,
+      "pause_scheduler_conf": null,
+      "maintenance_mode_conf": null
+    },
+    "job_type_inventory_before": {
+      "total": 94,
+      "by_frequency": {
+        "Cron": 22,
+        "Monthly Long": 2,
+        "Weekly": 2,
+        "Daily Maintenance": 37,
+        "Hourly Maintenance": 17,
+        "Hourly": 3,
+        "Monthly": 1,
+        "Weekly Long": 2,
+        "Daily": 4,
+        "All": 4
+      },
+      "by_effective_queue": {
+        "default": 36,
+        "long": 58
+      },
+      "create_log_1": 68,
+      "create_log_0": 26,
+      "with_last_execution": 87,
+      "never_executed": 7,
+      "custom_cron_rows": 22
+    },
+    "queue_coverage_before": {
+      "valid_queues": [
+        "short",
+        "default",
+        "long"
+      ],
+      "queues": [
+        {
+          "queue": "short",
+          "redis_key": "rq:queue:home-frappe-frappe-bench:short",
+          "registered_consumers": 1,
+          "queued_depth": 0,
+          "has_consumer": true,
+          "stuck_jobs": []
+        },
+        {
+          "queue": "default",
+          "redis_key": "rq:queue:home-frappe-frappe-bench:default",
+          "registered_consumers": 1,
+          "queued_depth": 0,
+          "has_consumer": true,
+          "stuck_jobs": []
+        },
+        {
+          "queue": "long",
+          "redis_key": "rq:queue:home-frappe-frappe-bench:long",
+          "registered_consumers": 1,
+          "queued_depth": 0,
+          "has_consumer": true,
+          "stuck_jobs": []
+        }
+      ],
+      "unconsumed_queues": [],
+      "queues_with_backlog": []
+    },
+    "scheduled_job_log_rows_before": 61,
+    "scheduler_state_after_enable": {
+      "system_settings_enable_scheduler": 1,
+      "is_scheduler_inactive": false,
+      "is_scheduler_disabled": false,
+      "disable_scheduler_conf": null,
+      "pause_scheduler_conf": null,
+      "maintenance_mode_conf": null
+    },
+    "probe_job_type": {
+      "name": "fk5ig7l5do",
+      "method": "frappe.model.utils.user_settings.sync_user_settings",
+      "frequency": "Cron",
+      "cron_format": "* * * * *",
+      "create_log": 1,
+      "stopped": 0,
+      "effective_queue": "default",
+      "next_execution": "2026-12-10 14:42:00"
+    },
+    "forced_enqueue": {
+      "rq_job_id": "scheduled_job||fk5ig7l5do",
+      "enqueue_returned": true,
+      "worker_consumed": true,
+      "origin_queue": "home-frappe-frappe-bench:default",
+      "worker_name": "4bf145922f5941e38edb04fad1bcfc51",
+      "status": "finished",
+      "enqueued_at": "2026-12-10T09:11:03.135610+00:00",
+      "started_at": "2026-12-10T09:11:03.140127+00:00",
+      "ended_at": "2026-12-10T09:11:04.280939+00:00",
+      "probe_enqueue_call_at": "2026-12-10T09:11:03",
+      "lag_enqueue_to_start_s": 0.006846427917480469,
+      "lag_start_to_end_s": 1.140812,
+      "lag_enqueue_to_end_s": 1.1476585865020752
+    },
+    "live_scheduler": {
+      "observation_seconds": 360,
+      "firings_observed": 5,
+      "firing_timestamps": [
+        "2026-12-10 14:42:34.695401",
+        "2026-12-10 14:43:34.696874",
+        "2026-12-10 14:44:35.581571",
+        "2026-12-10 14:45:34.688891",
+        "2026-12-10 14:46:34.714937"
+      ],
+      "intervals_between_firings_s": [
+        60.0,
+        60.9,
+        59.1,
+        60.0
+      ],
+      "requested_cron": "* * * * *",
+      "requested_interval_s": 60,
+      "actual_interval_s": [
+        60.0,
+        60.9,
+        59.1,
+        60.0
+      ],
+      "scheduler_log_rows_created": 5
+    },
+    "job_type_inventory_after": {
+      "total": 95,
+      "by_frequency": {
+        "Cron": 23,
+        "Monthly Long": 2,
+        "Weekly": 2,
+        "Daily Maintenance": 37,
+        "Hourly Maintenance": 17,
+        "Hourly": 3,
+        "Monthly": 1,
+        "Weekly Long": 2,
+        "Daily": 4,
+        "All": 4
+      },
+      "by_effective_queue": {
+        "default": 37,
+        "long": 58
+      },
+      "create_log_1": 69,
+      "create_log_0": 26,
+      "with_last_execution": 88,
+      "never_executed": 7,
+      "custom_cron_rows": 23
+    },
+    "queue_coverage_after": {
+      "valid_queues": [
+        "short",
+        "default",
+        "long"
+      ],
+      "queues": [
+        {
+          "queue": "short",
+          "redis_key": "rq:queue:home-frappe-frappe-bench:short",
+          "registered_consumers": 1,
+          "queued_depth": 0,
+          "has_consumer": true,
+          "stuck_jobs": []
+        },
+        {
+          "queue": "default",
+          "redis_key": "rq:queue:home-frappe-frappe-bench:default",
+          "registered_consumers": 1,
+          "queued_depth": 0,
+          "has_consumer": true,
+          "stuck_jobs": []
+        },
+        {
+          "queue": "long",
+          "redis_key": "rq:queue:home-frappe-frappe-bench:long",
+          "registered_consumers": 1,
+          "queued_depth": 0,
+          "has_consumer": true,
+          "stuck_jobs": []
+        }
+      ],
+      "unconsumed_queues": [],
+      "queues_with_backlog": []
+    },
+    "scheduled_job_log_rows_after": 104,
+    "scheduler_config_after": {
+      "common_site_config_scheduler_tick_interval": "60",
+      "default_scheduler_tick_seconds": 240,
+      "effective_scheduler_tick_seconds": 60,
+      "scheduler_tick_is_minute_resolution": true
+    },
+    "scheduler_state_after": {
+      "system_settings_enable_scheduler": 1,
+      "is_scheduler_inactive": false,
+      "is_scheduler_disabled": false,
+      "disable_scheduler_conf": null,
+      "pause_scheduler_conf": null,
+      "maintenance_mode_conf": null
+    },
+    "cleanup": [
+      "Scheduled Job Type fk5ig7l5do"
+    ]
+  },
+  "failures": [],
+  "skips": [],
+  "provenance": {
+    "image_tag": "flowos/erpnext:16.63.0-ic-pg1",
+    "image_digest": "sha256:65f17956b2207ccca319d806021ca449f1430a8b9c7a74e39989b4d86b103705",
+    "base_image": "frappe/erpnext:v16.63.0@sha256:95a1e2d942905bfa87929cbec7559e50e76a99a8ad5b771e92f1dbd4c499c481",
+    "site": "frontend",
+    "db_type": "postgres",
+    "postgres_version": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+    "frappe_version": "16.65.0",
+    "erpnext_version": "16.63.0",
+    "india_compliance_version": "16.12.0",
+    "postgres_portability_patch": {
+      "A_frappe_query_aggregate_guard": true,
+      "B1_querypaymentledger_vouchers_cte": true,
+      "B2_querypaymentledger_outstanding_cte": true,
+      "C_payment_entry_mariadb_if": true,
+      "D_payment_entry_quoted_literal": true,
+      "E1_gstr1_11a_group_by": true,
+      "E2_gstr1_11b_group_by": true,
+      "E3_gstr1_books_map_group_by": true,
+      "E4_gstr3b_outward_group_by": true,
+      "E5_gstr1_document_issued_group_by": true,
+      "E6_gstr1_document_issued_join_group_by": true,
+      "all_applied": true
+    },
+    "python": "3.14.11"
+  }
+}

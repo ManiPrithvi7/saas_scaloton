@@ -1,0 +1,240 @@
+{
+  "checks": {
+    "after_injected_failure": {
+      "gl_rows": 12,
+      "sle_rows": 8,
+      "stock_entries": 6
+    },
+    "after_success": {
+      "gl_rows": 14,
+      "sle_rows": 10,
+      "stock_entries": 7
+    },
+    "balances": [
+      {
+        "qty": 15.0,
+        "warehouse": "GLP Target - GLP"
+      },
+      {
+        "qty": 25.0,
+        "warehouse": "GLP Source - GLP"
+      }
+    ],
+    "baseline_after_seed": {
+      "gl_rows": 12,
+      "sle_rows": 8,
+      "stock_entries": 6
+    },
+    "gl_detail": [
+      {
+        "account": "GLP Source Stock - GLP",
+        "credit": 0.0,
+        "debit": 1000.0,
+        "party": null,
+        "voucher_no": "MAT-STE-00005"
+      },
+      {
+        "account": "Stock Adjustment - GLP",
+        "credit": 1000.0,
+        "debit": 0.0,
+        "party": null,
+        "voucher_no": "MAT-STE-00005"
+      },
+      {
+        "account": "GLP Source Stock - GLP",
+        "credit": 0.0,
+        "debit": 1000.0,
+        "party": null,
+        "voucher_no": "MAT-STE-00006"
+      },
+      {
+        "account": "Stock Adjustment - GLP",
+        "credit": 1000.0,
+        "debit": 0.0,
+        "party": null,
+        "voucher_no": "MAT-STE-00006"
+      },
+      {
+        "account": "GLP Source Stock - GLP",
+        "credit": 500.0,
+        "debit": 0.0,
+        "party": null,
+        "voucher_no": "MAT-STE-00007"
+      },
+      {
+        "account": "GLP Target Stock - GLP",
+        "credit": 0.0,
+        "debit": 500.0,
+        "party": null,
+        "voucher_no": "MAT-STE-00007"
+      },
+      {
+        "account": "GLP Source Stock - GLP",
+        "credit": 0.0,
+        "debit": 1000.0,
+        "party": null,
+        "voucher_no": "MAT-STE-00008"
+      },
+      {
+        "account": "Stock Adjustment - GLP",
+        "credit": 1000.0,
+        "debit": 0.0,
+        "party": null,
+        "voucher_no": "MAT-STE-00008"
+      },
+      {
+        "account": "GLP Source Stock - GLP",
+        "credit": 500.0,
+        "debit": 0.0,
+        "party": null,
+        "voucher_no": "MAT-STE-00009"
+      },
+      {
+        "account": "GLP Target Stock - GLP",
+        "credit": 0.0,
+        "debit": 500.0,
+        "party": null,
+        "voucher_no": "MAT-STE-00009"
+      },
+      {
+        "account": "GLP Source Stock - GLP",
+        "credit": 0.0,
+        "debit": 1000.0,
+        "party": null,
+        "voucher_no": "MAT-STE-00027"
+      },
+      {
+        "account": "Stock Adjustment - GLP",
+        "credit": 1000.0,
+        "debit": 0.0,
+        "party": null,
+        "voucher_no": "MAT-STE-00027"
+      },
+      {
+        "account": "GLP Source Stock - GLP",
+        "credit": 500.0,
+        "debit": 0.0,
+        "party": null,
+        "voucher_no": "MAT-STE-00028"
+      },
+      {
+        "account": "GLP Target Stock - GLP",
+        "credit": 0.0,
+        "debit": 500.0,
+        "party": null,
+        "voucher_no": "MAT-STE-00028"
+      }
+    ],
+    "injected_failure_raised": "probe1 injected post-submit failure",
+    "sle_legs": [
+      {
+        "actual_qty": 10.0,
+        "is_cancelled": 0,
+        "voucher_no": "MAT-STE-00005",
+        "voucher_type": "Stock Entry",
+        "warehouse": "GLP Source - GLP"
+      },
+      {
+        "actual_qty": 10.0,
+        "is_cancelled": 0,
+        "voucher_no": "MAT-STE-00006",
+        "voucher_type": "Stock Entry",
+        "warehouse": "GLP Source - GLP"
+      },
+      {
+        "actual_qty": -5.0,
+        "is_cancelled": 0,
+        "voucher_no": "MAT-STE-00007",
+        "voucher_type": "Stock Entry",
+        "warehouse": "GLP Source - GLP"
+      },
+      {
+        "actual_qty": 5.0,
+        "is_cancelled": 0,
+        "voucher_no": "MAT-STE-00007",
+        "voucher_type": "Stock Entry",
+        "warehouse": "GLP Target - GLP"
+      },
+      {
+        "actual_qty": 10.0,
+        "is_cancelled": 0,
+        "voucher_no": "MAT-STE-00008",
+        "voucher_type": "Stock Entry",
+        "warehouse": "GLP Source - GLP"
+      },
+      {
+        "actual_qty": -5.0,
+        "is_cancelled": 0,
+        "voucher_no": "MAT-STE-00009",
+        "voucher_type": "Stock Entry",
+        "warehouse": "GLP Source - GLP"
+      },
+      {
+        "actual_qty": 5.0,
+        "is_cancelled": 0,
+        "voucher_no": "MAT-STE-00009",
+        "voucher_type": "Stock Entry",
+        "warehouse": "GLP Target - GLP"
+      },
+      {
+        "actual_qty": 10.0,
+        "is_cancelled": 0,
+        "voucher_no": "MAT-STE-00027",
+        "voucher_type": "Stock Entry",
+        "warehouse": "GLP Source - GLP"
+      },
+      {
+        "actual_qty": -5.0,
+        "is_cancelled": 0,
+        "voucher_no": "MAT-STE-00028",
+        "voucher_type": "Stock Entry",
+        "warehouse": "GLP Source - GLP"
+      },
+      {
+        "actual_qty": 5.0,
+        "is_cancelled": 0,
+        "voucher_no": "MAT-STE-00028",
+        "voucher_type": "Stock Entry",
+        "warehouse": "GLP Target - GLP"
+      }
+    ],
+    "success_entry": "MAT-STE-00028",
+    "validate_against_pcv": "PASS"
+  },
+  "company": "GL Probe Co",
+  "created_masters": [],
+  "error": null,
+  "gate": "E-03",
+  "item": "GLP-STOCK",
+  "perpetual_inventory": 1,
+  "probe": "probe1_gl_rollback",
+  "provenance": {
+    "base_image": "frappe/erpnext:v16.63.0@sha256:95a1e2d942905bfa87929cbec7559e50e76a99a8ad5b771e92f1dbd4c499c481",
+    "db_type": "postgres",
+    "erpnext_version": "16.63.0",
+    "frappe_version": "16.65.0",
+    "image_digest": "sha256:65f17956b2207ccca319d806021ca449f1430a8b9c7a74e39989b4d86b103705",
+    "image_tag": "flowos/erpnext:16.63.0-ic-pg1",
+    "india_compliance_version": "16.12.0",
+    "postgres_portability_patch": {
+      "A_frappe_query_aggregate_guard": true,
+      "B1_querypaymentledger_vouchers_cte": true,
+      "B2_querypaymentledger_outstanding_cte": true,
+      "C_payment_entry_mariadb_if": true,
+      "D_payment_entry_quoted_literal": true,
+      "E1_gstr1_11a_group_by": true,
+      "E2_gstr1_11b_group_by": true,
+      "E3_gstr1_books_map_group_by": true,
+      "E4_gstr3b_outward_group_by": true,
+      "E5_gstr1_document_issued_group_by": true,
+      "E6_gstr1_document_issued_join_group_by": true,
+      "all_applied": true
+    },
+    "postgres_version": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+    "python": "3.14.11",
+    "site": "frontend"
+  },
+  "seed_entry": "MAT-STE-00027",
+  "site": "frontend",
+  "status": "PASS"
+}

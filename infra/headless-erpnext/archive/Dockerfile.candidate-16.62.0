@@ -1,0 +1,19 @@
+# syntax=docker/dockerfile:1
+#
+# Candidate pin for the E-03 gate. This variant uses the LATEST released v16
+# (erpnext 16.62.0 / frappe 16.63.1), which is >= the v16.24.0 floor that
+# india_compliance 16.12.0 requires for the 3-argument
+# `get_round_off_applicable_accounts(company, account_list, doc)` signature.
+#
+# Whether it clears the *other* blocker (the PostgreSQL GROUP BY failure in
+# validate_against_pcv) is an open question that this build is meant to settle
+# by measurement, not by reading the source.
+ARG ERPNEXT_VERSION=v16.62.0
+FROM frappe/erpnext:${ERPNEXT_VERSION}
+
+USER frappe
+WORKDIR /home/frappe/frappe-bench
+
+RUN bench get-app https://github.com/resilient-tech/india-compliance --branch version-16
+
+RUN bench build --app india_compliance

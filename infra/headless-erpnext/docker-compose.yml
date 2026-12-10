@@ -1,16 +1,58 @@
 name: flowos-erpnext
 
 # Single-org dedicated deployment:
-#   db (PostgreSQL 16) → redis → backend/scheduler/worker-short/worker-default
+#   db (PostgreSQL 16) -> redis -> backend/scheduler/worker-short/worker-default/
+#   worker-long
 #
 # One stack per client organization. Never share this database between tenants.
 # The FlowOS application database (Neon/Postgres) is separate from this one.
+#
+# This is the ONLY ERPNext stack for this project. Do not run a second copy
+# alongside it: two stacks means two databases to migrate and two sets of
+# fixtures to keep in sync, and the earlier duplicate stack cost a full
+# re-bootstrap of the site.
+#
+# ---------------------------------------------------------------------------
+# RESOURCE BUDGET - read before adding services
+# ---------------------------------------------------------------------------
+# This machine also runs other applications and their test suites. A stray
+# `bun test` in an unrelated project once grew to 27 GB RSS and exhausted
+# 31 GB of RAM plus all 8 GB of swap, taking the whole machine down. Every
+# service below therefore carries an explicit `mem_limit` and `cpus` cap, and
+# the totals are deliberately small:
+#
+#     db            512 MB   1.0 cpu
+#     redis         128 MB   0.5 cpu
+#     backend      1024 MB   2.0 cpu
+#     scheduler     384 MB   0.5 cpu   (profile: workers)
+#     worker-short  256 MB   0.5 cpu   (profile: workers)
+#     worker-default384 MB   0.5 cpu   (profile: workers)
+#     worker-long   384 MB   0.5 cpu   (profile: workers)
+#     ------------------------------------------------------
+#     maximum        3.1 GB   5.5 cpu
+#
+# `docker compose up -d` starts ONLY db + redis + backend + configurator
+# (~1.7 GB). That is enough to run every phase0 probe, because the probes
+# execute in the backend process. The scheduler and the workers are behind the
+# `workers` profile and are only needed for the E-07 scheduler/cron evidence:
+#
+#     docker compose up -d                       # minimal: probes only
+#     docker compose --profile workers up -d     # + scheduler and workers
+#
+# Never remove the mem_limit/cpus caps to "make it faster"; raise them only
+# with the owner's agreement.
 
 x-frappe-image: &frappe_image
   build:
     context: .
     dockerfile: Dockerfile
-  image: flowos/erpnext:16.21.1-ic
+  # The tag is overridable so the E-03 A/B pair can be produced from the SAME
+  # pinned base digest:
+  #   ERPNEXT_IMAGE=flowos/erpnext:16.63.0-ic      docker compose up -d  (unpatched baseline)
+  #   ERPNEXT_IMAGE=flowos/erpnext:16.63.0-ic-pg1  docker compose up -d  (patched, production)
+  # The unpatched image exists only to measure the E-03 FAIL baseline and must
+  # never be deployed. See docs/ADR-0002-postgres-portability-patch.md.
+  image: ${ERPNEXT_IMAGE:-flowos/erpnext:16.63.0-ic-pg1}
   restart: unless-stopped
   volumes:
     - sites:/home/frappe/frappe-bench/sites
@@ -31,22 +73,34 @@ services:
   db:
     image: postgres:16
     restart: unless-stopped
-    command: ["postgres"]
+    command:
+      - postgres
+      # Small-footprint server settings for a single-org staging stack.
+      - -c
+      - shared_buffers=64MB
+      - -c
+      - max_connections=50
+      - -c
+      - work_mem=2MB
+      - -c
+      - maintenance_work_mem=32MB
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${DB_PASSWORD:-admin}
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 5s
-      timeout: 5s
+      timeout: 3s
       retries: 10
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    mem_limit: 512m
+    cpus: "1.0"
 
   redis:
     image: redis:7-alpine
     restart: unless-stopped
-    command: ["redis-server", "--appendonly", "yes"]
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "96mb", "--maxmemory-policy", "allkeys-lru"]
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -54,6 +108,8 @@ services:
       retries: 10
     volumes:
       - redis_data:/data
+    mem_limit: 128m
+    cpus: "0.5"
 
   # One-shot: initialize the shared sites volume and common_site_config.json.
   # Nothing tenant-specific lives here; bootstrap-site.sh creates the site.
@@ -71,13 +127,18 @@ services:
         bench set-config -g redis_socketio redis://redis:6379/2;
         bench set-config -gp socketio_port 9000;
         bench set-config -gp developer_mode 1;
+        bench set-config -g scheduler_tick_interval 60;
+    mem_limit: 384m
+    cpus: "0.5"
 
   backend:
     <<: *frappe_image
     environment:
       <<: *frappe_env
-      GUNICORN_WORKERS: ${GUNICORN_WORKERS:-2}
-      GUNICORN_THREADS: ${GUNICORN_THREADS:-4}
+      # One worker / two threads is enough for a single-org staging stack and
+      # keeps the container inside its 1 GB cap.
+      GUNICORN_WORKERS: ${GUNICORN_WORKERS:-1}
+      GUNICORN_THREADS: ${GUNICORN_THREADS:-2}
       GUNICORN_TIMEOUT: ${GUNICORN_TIMEOUT:-120}
       FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-127.0.0.1,::1}
     ports:
@@ -90,9 +151,16 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+    mem_limit: 1024m
+    cpus: "2.0"
 
+  # The scheduler and the workers live behind the `workers` profile so the
+  # default `docker compose up -d` stays small. They are required for the
+  # E-07 scheduler/cron evidence and for the reserve expiry SLA, but NOT for
+  # running the phase0 probes.
   scheduler:
     <<: *frappe_image
+    profiles: ["workers"]
     command: ["bench", "schedule"]
     depends_on:
       configurator:
@@ -101,11 +169,14 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+    mem_limit: 384m
+    cpus: "0.5"
 
   # Reserve expiry runs every minute on the `default` queue. This worker must
   # consume `default` even when the short-queue worker is healthy.
   worker-short:
     <<: *frappe_image
+    profiles: ["workers"]
     command: ["bench", "worker", "--queue", "short"]
     depends_on:
       configurator:
@@ -114,9 +185,12 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+    mem_limit: 256m
+    cpus: "0.5"
 
   worker-default:
     <<: *frappe_image
+    profiles: ["workers"]
     command: ["bench", "worker", "--queue", "default"]
     depends_on:
       configurator:
@@ -125,6 +199,27 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+    mem_limit: 384m
+    cpus: "0.5"
+
+  # ERPNext/india_compliance ship 56 Scheduled Job Types whose frequency
+  # contains "Long" or "Maintenance". Frappe routes those to the `long` queue
+  # (ScheduledJobType.get_queue_name()); every other frequency goes to
+  # `default`. Without this worker the `long` queue accumulates jobs that are
+  # never consumed - measured on v16.21.1, see phase0/results/e-07-workers.md.
+  worker-long:
+    <<: *frappe_image
+    profiles: ["workers"]
+    command: ["bench", "worker", "--queue", "long"]
+    depends_on:
+      configurator:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    mem_limit: 384m
+    cpus: "0.5"
 
 volumes:
   sites:

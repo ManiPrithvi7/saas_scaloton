@@ -1,19 +1,24 @@
 # Headless ERPNext Staging Infra
 
-Minimal Docker stack for local/staging ERPNext. Three services only:
+Minimal, resource-capped Docker stack for the single-org ERPNext deployment.
 
 | Service | Purpose |
 |---------|---------|
-| **mariadb** | ERPNext primary database (customers, invoices, stock, GL) |
+| **db** | ERPNext primary database — **PostgreSQL 16** (customers, invoices, stock, GL) |
 | **redis** | Frappe cache + background job queue (required, not replaceable with Upstash) |
-| **erpnext** | Frappe/ERPNext application + REST API |
+| **backend** | Frappe/ERPNext application + REST API |
+| **configurator** | one-shot: writes `common_site_config.json` into the shared sites volume |
+| **scheduler / worker-short / worker-default / worker-long** | behind the `workers` profile |
+
+`india_compliance` (the client-owned GST app, branch `version-16`) is installed
+into the image at build time — it is not a separate service.
 
 **Not included** (handled elsewhere):
 
 | Removed | Replaced by |
 |---------|-------------|
-| `postgres` | Neon (`DATABASE_URL` in FlowOS `.env`) |
-| `nginx` | Direct port `8080` for local dev; use Cloudflare/ALB in production for `/desk` blocking |
+| `postgres` in the FlowOS app | Neon (`DATABASE_URL` in FlowOS `.env`) |
+| `nginx` | Direct port `8081` for local dev; use Cloudflare/ALB in production for `/desk` blocking |
 
 Optional production proxy config is kept in [`nginx.conf`](./nginx.conf) if you want to re-add an ingress layer later.
 
@@ -22,38 +27,108 @@ Optional production proxy config is kept in [`nginx.conf`](./nginx.conf) if you 
 | Host | Role |
 |------|------|
 | `staging-app.flowos.com` | Next.js FlowOS |
-| `staging-erp.flowos.com` | This stack (ERPNext API on :8080) |
+| `staging-erp.flowos.com` | This stack (ERPNext API on :8081) |
 | `desk.flowos.com` (VPN) | Full desk fallback for finance |
+
+## Image pin and the PostgreSQL portability patch
+
+The base image is pinned by **digest**, because `frappe/erpnext` tags are
+re-published:
+
+```
+frappe/erpnext:v16.63.0@sha256:95a1e2d942905bfa87929cbec7559e50e76a99a8ad5b771e92f1dbd4c499c481
+```
+
+ERPNext 16.63.0 + Frappe 16.65.0.
+
+ERPNext v16 targets MariaDB and contains five constructs that are invalid on
+PostgreSQL 16. They are fixed by a **SQL-portability-only, exact-match patch**
+applied at image build time by
+[`patches/postgres-portability/apply_patches.py`](./patches/postgres-portability/apply_patches.py).
+The patch fails the build if the upstream source does not match, so an
+unpatched image cannot ship by accident. The waiver is recorded in
+[`docs/ADR-0002-postgres-portability-patch.md`](../../docs/ADR-0002-postgres-portability-patch.md),
+and the measurements are in `phase0/results/`.
+
+Two images are built from the same pinned digest:
+
+| Build arg | Image | Purpose |
+|---|---|---|
+| `APPLY_POSTGRES_PATCHES=1` (default) | `flowos/erpnext:16.63.0-ic-pg1` | **production** — patched |
+| `APPLY_POSTGRES_PATCHES=0` | `flowos/erpnext:16.63.0-ic` | **baseline only** — produces the A/B evidence. **Never deploy it.** |
+
+Swap arms by changing the image of the one stack:
+
+```bash
+cd infra/headless-erpnext
+ERPNEXT_IMAGE=flowos/erpnext:16.63.0-ic     docker compose up -d backend   # unpatched
+ERPNEXT_IMAGE=flowos/erpnext:16.63.0-ic-pg1 docker compose up -d backend   # patched
+```
 
 ## Quick start
 
 ```bash
 cd infra/headless-erpnext
-docker compose up -d
-./bootstrap-site.sh frontend admin   # first run only (~5 min)
+./stack.sh up                              # db + redis + backend + configurator
+./bootstrap-site.sh frontend admin         # first run only (~5 min)
 ```
 
-ERPNext is exposed at **http://localhost:8080** (host `8080` → container `8000`).
+ERPNext is exposed at **http://localhost:8081** (host `8081` → container `8000`).
 
 The `frappe/erpnext` image starts Gunicorn but **does not create a site automatically**. Without `bootstrap-site.sh` you will see `frontend does not exist` on API calls.
 
 Verify:
 
 ```bash
-curl -H "X-Frappe-Site-Name: frontend" http://localhost:8080/api/method/ping
+curl -H "X-Frappe-Site-Name: frontend" http://localhost:8081/api/method/ping
 # {"message":"pong"}
 ```
 
 Copy the printed `ERNEXT_API_KEY` / `ERNEXT_API_SECRET` into `saas/.env`, restart `npm run dev`, then **sign in again** so per-user API keys are stored in Neon.
+
+## Helper script
+
+`stack.sh` keeps the stack small and explicit. **This machine also runs other
+applications and their test suites** — a stray `bun test` once grew to 27 GB
+and took the whole host down. Never remove the `mem_limit` / `cpus` caps in
+`docker-compose.yml`.
+
+```bash
+./stack.sh up            # db + redis + backend              (~1.7 GB cap)
+./stack.sh up-workers    # + scheduler + 3 workers            (~3.1 GB cap)
+./stack.sh status        # services + live memory use
+./stack.sh probe probe1_gl_rollback.py
+./stack.sh logs backend
+./stack.sh down          # stop everything (keep data)
+```
+
+The phase0 probes all execute inside the backend process, so `up` (without the
+workers) is enough for every probe **except** the E-07 scheduler evidence.
+
+## Resource budget
+
+| Service | Memory | CPUs |
+|---|---|---|
+| db | 512 MB | 1.0 |
+| redis | 128 MB | 0.5 |
+| configurator | 384 MB | 0.5 |
+| backend | 1024 MB | 2.0 |
+| scheduler | 384 MB | 0.5 |
+| worker-short | 256 MB | 0.5 |
+| worker-default | 384 MB | 0.5 |
+| worker-long | 384 MB | 0.5 |
+| **maximum** | **~3.1 GB** | **5.5** |
+
+Check `free -h` before starting the workers profile.
 
 ## Bootstrap ERPNext site (manual)
 
 Alternatively per [Frappe docker docs](https://github.com/frappe/frappe_docker):
 
 ```bash
-docker compose exec erpnext bench new-site frontend \
-  --db-host mariadb \
-  --mariadb-user-host-login-scope='%' \
+docker compose exec backend bench new-site frontend \
+  --db-host db \
+  --db-type postgres \
   --db-root-password admin \
   --admin-password admin \
   --install-app erpnext \
@@ -66,7 +141,7 @@ Then generate Administrator API keys and configure company + tax template for E2
 
 ```env
 DATABASE_URL=<your-neon-connection-string>
-ERNEXT_URL=http://localhost:8080
+ERNEXT_URL=http://localhost:8081
 ERNEXT_API_KEY=<from-erpnext>
 ERNEXT_API_SECRET=<from-erpnext>
 ALLOW_SERVICE_ACCOUNT_FALLBACK=false
@@ -82,9 +157,9 @@ UPSTASH_REDIS_REST_TOKEN=<optional-rate-limiting>
 Browser → Next.js (:3000)
             ├→ Neon Postgres     (app users, encrypted API keys)
             ├→ Upstash Redis     (Next.js /api/erpnext rate limits)
-            └→ ERPNext (:8080)
-                  ├→ MariaDB     (ERP business data)
-                  └→ Redis       (Frappe cache + queue)
+            └→ ERPNext (:8081)
+                  ├→ PostgreSQL 16 (ERP business data)
+                  └→ Redis        (Frappe cache + queue)
 ```
 
 ## Smoke checklist
@@ -98,3 +173,8 @@ Browser → Next.js (:3000)
 ## VPN desk fallback
 
 Deploy a second ingress (or VPN-only route) to `desk.flowos.com` with full `/desk` access. Document rollback in `docs/HEADLESS-RUNBOOK.md` — target <15 min.
+
+## Archived
+
+The retired `v16.62.0` candidate stack lives in [`archive/`](./archive/). It
+must not be used again — this is the only ERPNext stack for this project.

@@ -1,0 +1,18 @@
+{
+  "probe": "probe1_gl_rollback",
+  "gate": "E-03",
+  "site": "frontend",
+  "status": "FAIL",
+  "error": "GroupingError: column \"tabPeriod Closing Voucher.creation\" must appear in the GROUP BY clause or be used in an aggregate function\nLINE 1: ...status\"= '1' AND \"company\"='GL Probe Co' ORDER BY \"creation\"...\n                                                             ^\n",
+  "checks": {},
+  "checked_at": "2026-12-09",
+  "image": "flowos/erpnext:16.21.1-ic",
+  "image_base": "frappe/erpnext:v16.21.1 @ sha256:56da9de0e007290a7ccbf8eedbcbe8c6ee826d82f9dd14a7582809e75e4859d5",
+  "versions": {
+    "frappe": "16.20.0",
+    "erpnext": "16.21.1",
+    "india_compliance": "16.12.0",
+    "postgres": "16"
+  },
+  "note": "E-03 FAIL: the GroupingError from the 16.9.1 baseline persists on the >=16.21.1 pin. See e-03-gl-rollback.json.md."
+}

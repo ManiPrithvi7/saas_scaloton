@@ -1,0 +1,129 @@
+name: flowos-erpnext-candidate
+
+# Isolated candidate stack for the E-03 gate. It is byte-for-byte the same
+# topology as docker-compose.yml, but on its own project name, ports and
+# volumes, so it can be evaluated without disturbing the pinned stack.
+#
+#   docker compose -f docker-compose.candidate.yml build
+#   docker compose -f docker-compose.candidate.yml up -d
+#   DB_PASSWORD=admin ./bootstrap-site.sh frontend admin
+
+x-frappe-image: &frappe_image
+  build:
+    context: .
+    dockerfile: Dockerfile.candidate-16.62.0
+  image: flowos/erpnext:candidate-16.62.0-ic
+  restart: unless-stopped
+  volumes:
+    - candidate_sites:/home/frappe/frappe-bench/sites
+  environment: &frappe_env
+    DB_HOST: db
+    DB_PORT: "5432"
+    REDIS_CACHE: redis://redis:6379/0
+    REDIS_QUEUE: redis://redis:6379/1
+    REDIS_SOCKETIO: redis://redis:6379/2
+    SOCKETIO_PORT: "9000"
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    command: ["postgres"]
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-admin}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    volumes:
+      - candidate_postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    volumes:
+      - candidate_redis_data:/data
+
+  configurator:
+    <<: *frappe_image
+    restart: "no"
+    entrypoint: ["bash", "-c"]
+    command:
+      - >
+        ls -1 apps > sites/apps.txt;
+        bench set-config -g db_host db;
+        bench set-config -gp db_port 5432;
+        bench set-config -g redis_cache redis://redis:6379/0;
+        bench set-config -g redis_queue redis://redis:6379/1;
+        bench set-config -g redis_socketio redis://redis:6379/2;
+        bench set-config -gp socketio_port 9000;
+        bench set-config -gp developer_mode 1;
+
+  backend:
+    <<: *frappe_image
+    environment:
+      <<: *frappe_env
+      GUNICORN_WORKERS: ${GUNICORN_WORKERS:-2}
+      GUNICORN_THREADS: ${GUNICORN_THREADS:-4}
+      GUNICORN_TIMEOUT: ${GUNICORN_TIMEOUT:-120}
+      FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-127.0.0.1,::1}
+    ports:
+      - "${CANDIDATE_HTTP_PORT:-8082}:8000"
+    depends_on:
+      configurator:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  scheduler:
+    <<: *frappe_image
+    command: ["bench", "schedule"]
+    depends_on:
+      configurator:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  worker-short:
+    <<: *frappe_image
+    command: ["bench", "worker", "--queue", "short"]
+    depends_on:
+      configurator:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  worker-default:
+    <<: *frappe_image
+    command: ["bench", "worker", "--queue", "default"]
+    depends_on:
+      configurator:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  candidate_sites:
+  candidate_postgres_data:
+  candidate_redis_data:
