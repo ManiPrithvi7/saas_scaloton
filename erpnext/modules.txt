@@ -1,0 +1,14 @@
+Accounts
+CRM
+Buying
+Selling
+Setup
+Manufacturing
+Stock
+Utilities
+Assets
+Regional
+ERPNext Integrations
+Communication
+Bulk Transaction
+Subcontracting
